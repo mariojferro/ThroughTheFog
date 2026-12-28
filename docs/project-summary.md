@@ -12,6 +12,8 @@ A battle explainer like the mapped-out ones on YouTube, but in 3D and running li
 - A narrated viewing mode the viewer can lock into and out of.
 - Detail down to the individual man. This was said before Midway came up; there, the suggested equivalent is the individual plane and its crew.
 - Midway raised as the battle, because it is more about machines than people.
+- Three narrated perspectives: a God's eye view, then one from each side. Start with the God's eye view.
+- Style references: Montemayor and The Operations Room, both on YouTube.
 - Its own project, separate from Hundred & Pale.
 - The name: Through the Fog. Each battle would be paired with it, as in *Through the Fog: Midway* (the pairing is a suggestion). Not yet checked for other uses of the name.
 
@@ -33,7 +35,7 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 **About 10:00 to 10:30 on the morning of June 4, 1942, over the Japanese carriers.** The last torpedo attack comes in low, the fighters are drawn to it, and the dive bombers arrive high above. Three carriers are fatally hit within minutes.
 
 - It runs in true real time.
-- The narrated path follows the dive bombers down.
+- The narrated path follows the dive bombers down. (Suggested before Mario chose to start with the God's eye view; needs rethinking to fit it.)
 - The viewer can leave it to watch from *Akagi*'s deck, a Zero or a torpedo plane.
 
 **What it tests:** do you find yourself wanting to leave the narrated path? If so, the idea works.
@@ -42,6 +44,7 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 
 - **Scripted, not simulated.** Every ship and plane follows a set path over time. This keeps it true to the history and lets the viewer pause, change speed and scrub backwards.
 - **The timeline is the core.** Each entry has a time, a place, a source and a rating: documented, inferred or invented. The 3D scene plays the timeline, so correcting the history means changing an entry, not rebuilding the scene.
+- **Who knew what.** Each entry also records which side knew of the event, and when. The God's eye version ignores this; the version from each side is limited by it.
 - **Breaking away.** The battle keeps going. On rejoining, the viewer chooses to return to where they left the story or jump to where it is now. There is also a pause.
 - **Honest about gaps.** The viewer can see which parts are documented and which are filled in.
 - **Technology.** Runs in a browser, using three.js.
@@ -67,6 +70,8 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 - *Shattered Sword* by Jonathan Parshall and Anthony Tully, the standard modern work using Japanese records. It is under copyright, so a copy is needed. It argues against the popular story that the Japanese decks were packed with planes about to launch when the bombs fell.
 
 The first two should be freely available online; not yet checked. The facts about the battle in this summary are from memory and should be confirmed against these sources.
+
+YouTube explainers are guides, not evidence: useful for a first outline, finding sources, spotting disputes and storytelling. Anything taken from one stays provisional until traced to a source like those above.
 
 ## Known difficulties
 
