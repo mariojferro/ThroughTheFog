@@ -1,0 +1,83 @@
+# Through the Fog: project summary
+
+December 28, 2026. Written to start the project. Nothing has been built or researched yet; this records a conversation.
+
+## The idea
+
+A battle explainer like the mapped-out ones on YouTube, but in 3D and running live. It plays like a narrated movie. At any moment the viewer can break away, fly anywhere with a free camera to see what else is happening, and then rejoin the story.
+
+## What Mario has asked for
+
+- A recreation of a battle in 3D, with a free, godmode camera.
+- A narrated viewing mode the viewer can lock into and out of.
+- Detail down to the individual man. This was said before Midway came up; there, the suggested equivalent is the individual plane and its crew.
+- Midway raised as the battle, because it is more about machines than people.
+- Its own project, separate from Hundred & Pale.
+- The name: Through the Fog. Each battle would be paired with it, as in *Through the Fog: Midway* (the pairing is a suggestion). Not yet checked for other uses of the name.
+
+Everything below is Claude's suggestion, not yet agreed.
+
+## Why Midway
+
+- Planes and ships are rigid, so there is almost no human animation and no hand-to-hand fighting.
+- The numbers are manageable: seven carriers, their escorts and a few hundred aircraft.
+- Many aircraft can be tied to a named crew and a known fate.
+- It is a battle about who knew what. Neither side could see the whole, and the viewer can. That gives the free camera a purpose.
+
+The cost is intimacy: a plane over the ocean is harder to feel for than a man in a line. Cockpits, radio calls and named crews would recover some of it.
+
+Pickett's Charge at Gettysburg was the earlier candidate and is still a good second choice. It is well documented and on well-mapped ground, but needs far more human animation.
+
+## First piece to build
+
+**About 10:00 to 10:30 on the morning of June 4, 1942, over the Japanese carriers.** The last torpedo attack comes in low, the fighters are drawn to it, and the dive bombers arrive high above. Three carriers are fatally hit within minutes.
+
+- It runs in true real time.
+- The narrated path follows the dive bombers down.
+- The viewer can leave it to watch from *Akagi*'s deck, a Zero or a torpedo plane.
+
+**What it tests:** do you find yourself wanting to leave the narrated path? If so, the idea works.
+
+## How it would work
+
+- **Scripted, not simulated.** Every ship and plane follows a set path over time. This keeps it true to the history and lets the viewer pause, change speed and scrub backwards.
+- **The timeline is the core.** Each entry has a time, a place, a source and a rating: documented, inferred or invented. The 3D scene plays the timeline, so correcting the history means changing an entry, not rebuilding the scene.
+- **Breaking away.** The battle keeps going. On rejoining, the viewer chooses to return to where they left the story or jump to where it is now. There is also a pause.
+- **Honest about gaps.** The viewer can see which parts are documented and which are filled in.
+- **Technology.** Runs in a browser, using three.js.
+
+## Order of work
+
+1. A rough timeline of the half hour from the main sources.
+2. Plain shapes on a flat sea, moving on that timeline. This also exposes contradictions, such as a squadron that would have had to fly impossibly fast.
+3. Deeper research where the gaps show.
+4. The narration, then the art.
+
+## What the research must settle for the half hour
+
+- Every ship: position, heading and speed, including evasive turns.
+- Every squadron: origin, height, time of attack, target and losses.
+- Each bomb hit, roughly where it landed, and what was on the decks and in the hangars.
+- What each side knew at the time.
+
+## Sources to start from
+
+- American action reports.
+- Nagumo's official report, translated by the US Navy after the war.
+- *Shattered Sword* by Jonathan Parshall and Anthony Tully, the standard modern work using Japanese records. It is under copyright, so a copy is needed. It argues against the popular story that the Japanese decks were packed with planes about to launch when the bombs fell.
+
+The first two should be freely available online; not yet checked. The facts about the battle in this summary are from memory and should be confirmed against these sources.
+
+## Known difficulties
+
+- **The record is incomplete.** Reports conflict, times were often written down afterward, and the two sides kept different clocks. Exact tracks and dogfights will be partly reconstructed.
+- **Water, smoke and fire** carry the look and are the main art challenge.
+- **Ship and aircraft models** will be checked closely by enthusiasts.
+- **Going beyond the half hour** brings in distance and empty time. The fleets were well over 100 miles apart and the main action ran from dawn to evening, so it would need time compression, quick jumps between places and a map view that zooms into the scene.
+
+## Open questions
+
+1. Is Midway the choice, and is the half hour the right first piece?
+2. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
+3. How close can the camera get? Cockpits and crews on deck add a great deal of art.
+4. Is this one battle done well, or the first of a series?
