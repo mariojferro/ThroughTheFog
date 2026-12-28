@@ -12,6 +12,7 @@ A battle explainer like the mapped-out ones on YouTube, but in 3D and running li
 - A narrated viewing mode the viewer can lock into and out of.
 - Detail down to the individual man. This was said before Midway came up; there, the suggested equivalent is the individual plane and its crew.
 - Midway raised as the battle, because it is more about machines than people.
+- The draw is the freedom itself: watching the battle play out in real time from any perspective the viewer wants. The story does not need to give them a reason to leave it.
 - Three narrated perspectives: a God's eye view, then one from each side. Start with the God's eye view.
 - Style references: Montemayor and The Operations Room, both on YouTube.
 - Its own project, separate from Hundred & Pale.
@@ -38,7 +39,7 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 - The narrated path follows the dive bombers down. (Suggested before Mario chose to start with the God's eye view; needs rethinking to fit it.)
 - The viewer can leave it to watch from *Akagi*'s deck, a Zero or a torpedo plane.
 
-**What it tests:** do you find yourself wanting to leave the narrated path? If so, the idea works.
+**What it tests:** is it absorbing to watch the battle unfold in real time from wherever you choose, and does it hold up wherever you go?
 
 ## How it would work
 
