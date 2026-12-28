@@ -13,6 +13,7 @@ A battle explainer like the mapped-out ones on YouTube, but in 3D and running li
 - Detail down to the individual man. This was said before Midway came up; there, the suggested equivalent is the individual plane and its crew.
 - Midway raised as the battle, because it is more about machines than people.
 - The draw is the freedom itself: watching the battle play out in real time from any perspective the viewer wants. The story does not need to give them a reason to leave it.
+- Third person first: the camera can fly alongside any plane or ship. Views from in or on them (cockpits, decks) come later, if the project gets traction.
 - Three narrated perspectives: a God's eye view, then one from each side. Start with the God's eye view.
 - Style references: Montemayor and The Operations Room, both on YouTube.
 - Its own project, separate from Hundred & Pale.
@@ -37,7 +38,7 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 
 - It runs in true real time.
 - The narrated path follows the dive bombers down. (Suggested before Mario chose to start with the God's eye view; needs rethinking to fit it.)
-- The viewer can leave it to watch from *Akagi*'s deck, a Zero or a torpedo plane.
+- The viewer can leave it to fly alongside any ship or plane, such as *Akagi*, a Zero or a torpedo plane.
 
 **What it tests:** is it absorbing to watch the battle unfold in real time from wherever you choose, and does it hold up wherever you go?
 
@@ -85,5 +86,4 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 
 1. Is Midway the choice, and is the half hour the right first piece?
 2. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
-3. How close can the camera get? Cockpits and crews on deck add a great deal of art.
-4. Is this one battle done well, or the first of a series?
+3. Is this one battle done well, or the first of a series?
