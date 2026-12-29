@@ -34,13 +34,18 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 
 ## First piece to build
 
-**About 10:00 to 10:30 on the morning of June 4, 1942, over the Japanese carriers.** The last torpedo attack comes in low, the fighters are drawn to it, and the dive bombers arrive high above. Three carriers are fatally hit within minutes.
+Agreed with Mario, December 29, 2026.
 
-- It runs in true real time.
-- The narrated path follows the dive bombers down. (Suggested before Mario chose to start with the God's eye view; needs rethinking to fit it.)
-- The viewer can leave it to fly alongside any ship or plane, such as *Akagi*, a Zero or a torpedo plane.
+**The start of the day on June 4, 1942, around the Japanese carriers, to about 5:00.** The four carriers launch their strike on Midway Island from about 4:30. If the record shows the day starting earlier, the piece starts there. It ends around 5:00, when a scout plane from the cruiser *Tone* leaves late.
 
-**What it tests:** is it absorbing to watch the battle unfold in real time from wherever you choose, and does it hold up wherever you go?
+- It runs in true real time, around the Japanese fleet only.
+- Narrated from the God's eye view. The guided path is still to be worked out.
+- The viewer can leave it to fly alongside any ship or plane.
+- Decks can be empty of crew at first.
+
+**What it tests:** is it absorbing to watch the day unfold in real time from wherever you choose, and does it hold up wherever you go?
+
+**Later:** the 10:00 to 10:30 attack, when three carriers are fatally hit within minutes. It reuses the same ships, planes, sea and camera.
 
 ## How it would work
 
@@ -53,12 +58,14 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 
 ## Order of work
 
-1. A rough timeline of the half hour from the main sources.
+1. A rough timeline of the first piece from the main sources.
 2. Plain shapes on a flat sea, moving on that timeline. This also exposes contradictions, such as a squadron that would have had to fly impossibly fast.
 3. Deeper research where the gaps show.
 4. The narration, then the art.
 
-## What the research must settle for the half hour
+## What the research must settle
+
+Bomb hits and evasive turns apply to the later 10:00 piece.
 
 - Every ship: position, heading and speed, including evasive turns.
 - Every squadron: origin, height, time of attack, target and losses.
@@ -84,6 +91,5 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 
 ## Open questions
 
-1. Is Midway the choice, and is the half hour the right first piece?
-2. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
-3. Is this one battle done well, or the first of a series?
+1. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
+2. Is this one battle done well, or the first of a series?
