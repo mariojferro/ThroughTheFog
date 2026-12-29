@@ -1,6 +1,6 @@
 # Through the Fog: project summary
 
-December 28, 2026. Written to start the project. Nothing has been built or researched yet; this records a conversation.
+December 28, 2026. Written to start the project. Nothing has been built yet. Research began December 29 with `timeline-dawn.md`.
 
 ## The idea
 
@@ -36,7 +36,7 @@ Pickett's Charge at Gettysburg was the earlier candidate and is still a good sec
 
 Agreed with Mario, December 29, 2026.
 
-**The start of the day on June 4, 1942, around the Japanese carriers, to about 5:00.** The four carriers launch their strike on Midway Island from about 4:30. If the record shows the day starting earlier, the piece starts there. It ends around 5:00, when a scout plane from the cruiser *Tone* leaves late.
+**The start of the day on June 4, 1942, around the Japanese carriers, to about 5:00.** The four carriers launch their strike on Midway Island from about 4:30. If the record shows the day starting earlier, the piece starts there: it does, and the timeline proposes 4:00, when all hands are called to stations. It ends around 5:00, when a scout plane from the cruiser *Tone* leaves late.
 
 - It runs in true real time, around the Japanese fleet only.
 - Narrated from the God's eye view. The guided path is still to be worked out.
@@ -78,7 +78,7 @@ Bomb hits and evasive turns apply to the later 10:00 piece.
 - Nagumo's official report, translated by the US Navy after the war.
 - *Shattered Sword* by Jonathan Parshall and Anthony Tully, the standard modern work using Japanese records. It is under copyright, so a copy is needed. It argues against the popular story that the Japanese decks were packed with planes about to launch when the bombs fell.
 
-The first two should be freely available online; not yet checked. The facts about the battle in this summary are from memory and should be confirmed against these sources.
+Nagumo's report is online and has been read for the start of June 4; see `timeline-dawn.md`. The American action reports are not yet checked. Other facts about the battle in this summary are from memory and should be confirmed against these sources.
 
 YouTube explainers are guides, not evidence: useful for a first outline, finding sources, spotting disputes and storytelling. Anything taken from one stays provisional until traced to a source like those above.
 
