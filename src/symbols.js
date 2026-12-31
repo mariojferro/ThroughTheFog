@@ -13,7 +13,7 @@
 // Ours: the pale outline, so they show on a dark sea, and a dashed outline for an invented position.
 import * as THREE from 'three';
 import { ships, units, places, routes, spot, planes, pose, airborne, fleet } from './sim.js';
-import { DEPART, NM, LABELS } from './data.js';
+import { DEPART, NM, LABELS, LAUNCHES, GATHER_RADIUS } from './data.js';
 
 const JP = '#d22a2a', US = '#2f7fd6', IVORY = '#f6f0df', JP_LINE = '#f0685c', US_LINE = '#6db4ff';
 const canvas = document.getElementById('symbols'), g = canvas.getContext('2d');
@@ -45,7 +45,7 @@ function symbol(s, a, sel) { // s: {x,y,shape,side,dir,big,faint}
   const f = SHAPE[s.shape], c = s.side === 'us' ? US : JP;
   g.save(); g.globalAlpha = a; g.translate(s.x, s.y); g.lineJoin = 'round';
   if (s.dir && s.shape !== 'sub' && s.shape !== 'island') g.rotate(Math.atan2(s.dir[1], s.dir[0]));
-  if (s.big && s.shape === 'plane') g.scale(1.6, 1.6); if (s.small) g.scale(.62, .62); if (s.shape === 'island') g.scale(1.5, 1.5);
+  if (s.big && s.shape === 'plane') g.scale(1.6, 1.6); if (s.small) g.scale(s.shape === 'plane' ? .7 : .62, s.shape === 'plane' ? .7 : .62); if (s.shape === 'island') g.scale(1.5, 1.5);
   if (sel) { g.strokeStyle = '#ffd84d'; g.lineWidth = 7; g.stroke(f); }
   g.fillStyle = c; if (s.faint) g.globalAlpha = a * .55;
   if (s.shape === 'force') { // hatched, as on the charts
@@ -145,8 +145,12 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
     for (const u of units) {
       if (!u.planes.some(p => airborne(p, t))) continue;
       if (t > DEPART + 90 && !u.patrol && !u.scout && u.search == null && fleetPx < 260) continue; // shown as one strike, below
-      const n = u.planes.filter(p => airborne(p, t)).length;
-      add(u, 13, { shape: 'plane', name: u.name, sub: n > 1 ? `${n} aircraft` : '', rank: 3, alpha: 1 - merge });
+      let n = u.planes.filter(p => airborne(p, t)).length, name = u.name; const small = u.patrol || u.scout || u.search != null;
+      if (!small && map > .5) { // on the map each carrier's fighters and bombers are one group
+        if (u.id.endsWith('-b')) continue;
+        n += units.find(x => x.id === u.ship + '-b').planes.filter(p => airborne(p, t)).length; name = ships.find(s => s.id === u.ship).name + '’s group';
+      }
+      add(u, 13, { shape: 'plane', small, big: map > .5 && !small, name, sub: n > 1 ? `${n} aircraft` : '', rank: small ? 3 : 1, alpha: 1 - merge });
     }
   }
   if (merge > 0) { const p = project(camera, q.x, 0, q.z, a); pose(ships[0], t, P); const h = P.heading, e = p && project(camera, q.x + Math.sin(h) * p.depth * .05, 0, q.z - Math.cos(h) * p.depth * .05, b);
@@ -156,6 +160,22 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
   const far = clamp(1.6 - fleetPx / 60, 0, 1), show = map * far * Math.max(names, symbols);
   const dates = show > .02 ? routes.flatMap(r => { const k = seen(r.id === 'us' ? 'us' : 'route-' + r.id); return k > 0 ? route(r, t, camera, show, k) : []; }) : [];
   for (const p of places) add(p, 0, { side: p.sub || p.force ? 'jp' : 'us', small: p.force, shape: p.sub ? 'sub' : p.force || p.id === 'us' ? 'force' : 'island', faint: p.invented, name: p.unnamed ? '' : p.name, sub: p.unnamed ? '' : p.note, rank: p.kind === 'place' && !p.force && !p.sub ? .5 : p.id === 'convoy' ? .8 : p.minor ? 1.5 : p.sub ? 1.6 : 1, alpha: far * seen(p.sub ? 'subs' : p.id) });
+
+  // The circles where each carrier's planes gather, dotted, while they do.
+  if (Math.max(names, symbols) > 0 && t > LAUNCHES[0].t && t < DEPART + 12) for (const L of LAUNCHES) {
+    const u = units.find(x => x.id === L.ship + '-f'), p0 = u.planes[0]; if (t < p0.launch + p0.roll) continue;
+    pose(ships.find(s => s.id === L.ship), t, P); const cx = P.x + p0.centre[0], cz = P.z - p0.centre[1], mid = project(camera, cx, 400, cz, a); if (!mid) continue;
+    const show = clamp((GATHER_RADIUS * focal / mid.depth - 9) / 6, 0, 1) * Math.max(map, clamp((camera.position.y - 2500) / 2500, 0, 1)) * clamp((t - p0.launch - 30) / 20, 0, 1) * clamp((DEPART + 12 - t) / 12, 0, 1) * (1 - merge); if (show < .02) continue;
+    g.beginPath(); let pen = false; for (let i = 0; i <= 60; i++) { const h = i / 60 * 2 * Math.PI, p = project(camera, cx + Math.sin(h) * GATHER_RADIUS, 400, cz + Math.cos(h) * GATHER_RADIUS, b); if (!p) { pen = false; continue; } pen ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); pen = true; }
+    g.globalAlpha = show * .75; g.lineCap = 'round'; g.setLineDash([.1, 6]); g.lineWidth = 2; g.strokeStyle = JP_LINE; g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+  }
+  // Planes too far off to make out, though the ships aren't: a small plane shape for each.
+  const mini = (nearNames || symbols) && symbols > .02 ? 1 - map : 0;
+  if (mini > .02) for (const p of planes) { if (!airborne(p, t)) continue; pose(p, t, P);
+    const s = project(camera, P.x, P.y, P.z, a); if (!s || s.x < -9 || s.x > W + 9 || s.y < -9 || s.y > H + 9) continue; const px = p.len * focal / s.depth, k = mini * clamp((8 - px) / 3, 0, 1); if (k < .02) continue;
+    const sx = s.x, sy = s.y, e = project(camera, P.x + Math.sin(P.heading) * s.depth * .02, P.y, P.z - Math.cos(P.heading) * s.depth * .02, b);
+    g.save(); g.globalAlpha = k; g.translate(sx, sy); if (e) g.rotate(Math.atan2(e.y - sy, e.x - sx)); g.scale(.42, .42); g.lineWidth = 3; g.strokeStyle = 'rgba(246,240,223,.8)'; g.stroke(SHAPE.plane); g.fillStyle = JP; g.fill(SHAPE.plane); g.restore();
+  }
 
   list.sort((x, y) => (y.big ? 1 : 0) - (x.big ? 1 : 0) || (x.o === selected ? -1 : y.o === selected ? 1 : 0) || x.rank - y.rank || x.depth - y.depth);
   const drawn = []; if (words) taken.push(words); taken.push([0, 0, 230, 62], [W - 300, 0, 300, 42]); // and the corners
@@ -173,7 +193,7 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
   else if (names > .02) for (const s of drawn) { g.globalAlpha = s.fade * names; g.fillStyle = s.side === 'us' ? US : JP; g.beginPath(); g.arc(s.x, s.y, s.big ? 4 : 2.5, 0, 7); g.fill(); g.globalAlpha = 1; }
   for (const s of list) { if (s.fade === undefined) continue;
     // Up close, name only what can be seen: ships from about 4 pixels long, planes from about 2.
-    const close = map < .5, a = close ? s.alpha * nearNames * (1 - 2 * map) * (s.o.kind === 'place' ? 0 : clamp((s.px - (s.o.kind === 'unit' ? 1.3 : 3)) / 1.2, 0, 1)) : s.fade * names * (2 * map - 1);
+    const close = map < .5, a = close ? s.alpha * nearNames * (1 - 2 * map) * (s.o.kind === 'place' ? 0 : clamp((s.px - (s.o.kind !== 'unit' ? 3 : mini > .02 ? .3 : 1.3)) / (mini > .02 && s.o.kind === 'unit' ? .2 : 1.2), 0, 1)) : s.fade * names * (2 * map - 1);
     if (s.o.kind === 'place' || s.big) { if (a > .02 && s.name) tag(s, a, s.o.side ?? (s.o.sub ? s.o.invented ? -1 : 0 : s.shape === 'island' ? 1 : 2)); continue; }
     if (a > .02) text(s, s.y + (close ? Math.min(s.px * .14, 48) + 10 : symbols > .02 ? s.shape === 'force' ? 26 : s.big ? 20 : 15 : 8), a, s.sel, close); }
   // Name the plane being followed, and any named airman's plane close by.
@@ -182,7 +202,7 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
   if (nearNames > .02 && map < .5) for (const p of planes) { if (p !== selected && !p.person) continue; if (p !== selected && (!airborne(p, t) || p.scout)) continue;
     pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (!s) continue; const px = p.len * focal / s.depth; if (px < 9) continue;
     text({ x: s.x, y: s.y, name: p.name }, s.y + px * .28 + 10, nearNames * (1 - 2 * map), p === selected, true); }
-  for (const p of planes) { pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (s && p.len * focal / s.depth > 9) hits.push({ o: p, x: s.x, y: s.y, r: Math.max(16, p.len * focal / s.depth / 2), top: 1 }); }
+  for (const p of planes) { pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (s && (p.len * focal / s.depth > 9 || mini > .5 && airborne(p, t))) hits.push({ o: p, x: s.x, y: s.y, r: Math.max(p.len * focal / s.depth > 9 ? 16 : 11, p.len * focal / s.depth / 2), top: 1 }); }
 }
 export function hitAt(x, y) {
   let best = null, score = 1;

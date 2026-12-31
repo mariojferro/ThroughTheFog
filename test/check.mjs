@@ -37,7 +37,7 @@ ok(Math.abs(c / N / N - .8) < .02, `cloud covers ${(c / N / N * 100).toFixed(0)}
 ok(WEATHER.base[1] + WEATHER.thick < 2000, 'the lowest fighter patrol, at 2,000 m, is above the cloud tops');
 const long = SHOTS.flatMap(s => s.lines).filter(l => l.length > 125); ok(!long.length, `no subtitle is too long to read (${SHOTS.flatMap(s => s.lines).filter(l => l.length).length} lines)`);
 for (const [i, id] of [['akagi-f-0', 'Shirane'], ['hiryu-b-0', 'Tomonaga'], ['chikuma-1', 'Chikuma No. 1'], ['tone-4', 'Tone No. 4']]) {
-  const L = planes.find(p => p.id === i).launch, s = SHOTS.find(s => L >= s.t && L < s.t + s.dur * (s.rate ?? 1) && !s.rate && s.look !== 'fleet'); ok(!!s, `the story is watching when ${id} leaves (shot ${SHOTS.indexOf(s) + 1})`); }
+  const L = planes.find(p => p.id === i).launch, s = SHOTS.find(s => L >= s.t && L < s.t + s.dur * (s.rate ?? 1) && !s.rate && !/^(fleet|groups)$/.test(s.look)); ok(!!s, `the story is watching when ${id} leaves (shot ${SHOTS.indexOf(s) + 1})`); }
 const plain = s => s.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), script = readFileSync(new URL('../docs/narration-dawn.md', import.meta.url), 'utf8');
 ok(plain(script.split('\n').filter(l => l.startsWith('>')).map(l => l.slice(1).replace(/\*\*/g, '')).join(' ')) === plain(SHOTS.flatMap(s => s.lines.map((l, i) => l.length ? s.ids[i] + ' ' + l : '')).join(' ')), 'the subtitles match the script, words and numbers');
 ok(SHOTS.every((s, i) => !i || s.t >= SHOTS[i - 1].t + SHOTS[i - 1].dur * (SHOTS[i - 1].rate ?? 1) - .01), 'the story never runs backwards');

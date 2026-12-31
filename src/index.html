@@ -50,15 +50,15 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
 <label id="dev" hidden>Symbols appear at <input id="tune" type="range" min="2" max="40" step="1" value="14"><b id="tuned">14</b></label>
 <section id="start">
   <h1>Through the Fog</h1>
-  <p>Midway, dawn on June 4, 1942. Watch the story, and drag at any time to break away and look around.</p>
+  <p>Midway, dawn on June 4, 1942. Watch the story, and look around as it plays: drag to swing the view, scroll or pinch to zoom.</p>
   <div><button class="main" id="begin">Play the story</button><button id="beginReal">Play in real time (one hour)</button><button id="explore">Explore on my own</button></div>
 </section>
 <footer id="foot">
   <div id="caption" hidden><p id="say" aria-live="polite"></p><p><b id="line"></b> <span id="note"></span></p></div>
-  <div id="back" hidden><button class="main" id="left">Back to where I left the story</button><button id="now">Rejoin at this moment</button></div>
+  <div id="back" hidden><button class="main" id="left">Back to the story’s camera</button><button id="now">Back to where I left it</button></div>
   <div id="time"><input id="bar" type="range" step="1" aria-label="Time of day"><div id="marks"></div></div>
   <div id="row"><button id="play">Play</button><span id="clock"></span>
-    <select id="rate" aria-label="Pace"><option value="story">Story pace</option><option value="1">Real time</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
+    <select id="rate" aria-label="Pace"><option value="story">Story pace</option><option value="1">Real time</option><option value="off" hidden>No story</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
     <select id="go" aria-label="Go to a ship or plane"></select>
     <button id="labels" class="push" title="Switch between names and symbols, names only, symbols only, and only from far away">Labels: both</button><button id="about">About</button></div>
 </footer>
@@ -67,10 +67,10 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
   <h2>What you’re looking at</h2>
   <p>A first version in plain shapes. Ships, planes and distances are at true scale, and everything moves in real time, except one sped-up moment in the story. Story pace skips the quiet stretches. Real time plays the whole hour with nothing skipped. From far away, symbols stand in for ships and planes too small to see.</p>
   <h3>Getting around</h3>
-  <p>Drag to look around. Scroll or pinch to move closer or farther. Tap a ship, plane or symbol to follow it. Drag with the right button or two fingers to slide sideways. On a keyboard: W A S D to move, Q and E for height, space to pause, L to change the labels.</p>
+  <p>The story keeps going while you look around. Drag to swing the view and scroll or pinch to zoom: the camera still follows the story. To leave its path, tap a ship, plane or symbol to follow it, or drag with the right button or two fingers to slide away. The words carry on, and one button takes you back to the story’s camera. Speeds of 5× and up turn the story off. On a keyboard: W A S D to move, Q and E for height, space to pause, L to change the labels.</p>
   <p>The Labels button steps through four views: both, names, symbols, and far only. In “both”, you see names up close, and symbols join them once the ships are too small to make out. Far only leaves just the scene when you’re close, with no captions, and the controls fade until you tap.</p>
   <h3>The symbols</h3>
-  <p>They’re modeled on US Navy charts printed during and just after the war. There was no single official set. Solid hulls are ships, pointing along their course and larger for larger types, with carriers blunter at the bow. A hatched arrow is a whole force, a small plane is a group of aircraft, and a solid circle is a submarine. Red is the enemy and blue is friendly, as on American maps of the time. The pale outlines are ours, and a dashed outline marks an invented position.</p>
+  <p>They’re modeled on US Navy charts printed during and just after the war. There was no single official set. Solid hulls are ships, pointing along their course and larger for larger types, with carriers blunter at the bow. A hatched arrow is a whole force, a small plane is an aircraft or a group of them, a dotted ring is where a carrier’s planes gather, and a solid circle is a submarine. Red is the enemy and blue is friendly, as on American maps of the time. The pale outlines are ours, and a dashed outline marks an invented position.</p>
   <h3>From the sources</h3>
   <p>The weather: eight-tenths broken cloud with its base at 500 to 1,000 m, visibility of 40 km and a light wind, clearing toward Midway. Also launch times, numbers of aircraft, search directions, and the fleet’s course and speed. The ship positions are for 4:30, from a reconstruction in <i>Shattered Sword</i> by Parshall and Tully. Other sources are Nagumo’s own report and the 1948 Naval War College study.</p>
   <h3>Filled in</h3>
