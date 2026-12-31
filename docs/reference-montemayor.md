@@ -2,7 +2,7 @@
 
 Notes on Montemayor's three-part YouTube breakdown of Midway. Parts 1 and 2 follow the Japanese side; part 3 retells the battle from the American side. Mario likes this channel. Times are positions in each video.
 
-The full transcripts are in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-part-1-transcript.md`, and the same for parts 2 and 3. They aren't here because this project is public and the script is Montemayor's work. Key images will go in the same folder; none have been added yet.
+The full transcripts are in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-part-1-transcript.md`, and the same for parts 2 and 3. They aren't here because this project is public and the script is Montemayor's work. Ten images Mario picked are in the subfolder "Montemayor images"; see the end of this page.
 
 None of the videos names its sources in the captions. Use them to see how the story can be told, and as a pointer to things to check, not as evidence for the timeline.
 
@@ -88,3 +88,27 @@ Captions are machine-made here too; the transcript has a key.
 - 7:32 to 9:37: *Hornet*'s air group flies west and finds nothing; Waldron's torpedo squadron breaks away and finds the enemy.
 - 10:20 to 11:21: McClusky turns north, then follows the destroyer *Arashi* to the fleet.
 - 14:35 to 15:01: both *Enterprise* squadrons dive on *Kaga* by mistake; Best breaks off with two others and hits *Akagi*.
+
+# Images
+
+Picked by Mario. Numbers match the file names in Drive.
+
+| Image | Shows | Against our timeline |
+|---|---|---|
+| 01, 07 | Wide map: the Japanese forces closing on Midway, with arrows, then with small ship marks | Outside our scene; useful for a short introduction |
+| 02, 05 | The four carriers from above; 05 adds the big escorts | Same pattern as *Shattered Sword*'s diagram. Ships are drawn far larger than true scale |
+| 03, 04 | Panels attached to each carrier, listing aircraft | Match *Shattered Sword* (PDF pages 564 to 565). *Kaga*'s leaves out nine extra fighters |
+| 06 | Fleet totals: 248 aircraft plus 12 scouts, and 11 destroyers "not shown" | 11 matches our count |
+| 08 | The strike in the air, Tomonaga's plane named, with his photograph | Shows bombers in threes. *Hiryu*'s flew in pairs, by *Shattered Sword*'s roster (626) |
+| 09 | The search plan at 4:30: seven lines fanning out | Matches our bearings, ranges and left turns |
+| 10 | American planes from Midway approaching at 7:00 | After our piece |
+
+Deck markings in the drawings agree with *Shattered Sword* (589): a white box around the red sun on *Akagi* and *Soryu*, only a thin border on *Hiryu*.
+
+## Ways of showing things, open for Mario to choose from
+
+- **Three heights of view:** a wide map, the fleet from above, and close to the planes. Each has its own level of detail.
+- **Exaggerated size:** ships are enlarged so they can be read from above. In our scene, true-scale ships 8 km apart would nearly vanish from high up.
+- **Labels fixed to things:** names under ships, panels joined by a line, a photograph beside a named person's plane.
+- **A time tag on the fleet** (09, 10).
+- **Leaving things out on purpose:** the destroyers aren't drawn, and the video says so. That is one honest answer to our seven destroyers with no known position.
