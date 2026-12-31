@@ -122,6 +122,21 @@ Shown as plain shapes since December 31, 2026.
 - **Estimated:** where each ship sat inside its force (a ring of escorts, nothing more), how far apart *Enterprise* and *Hornet* were, and 33 dive bombers on each deck.
 - **Not matched yet:** the scene's cloud there is somewhat thicker than four-tenths, and the sea is as rough as around the Japanese.
 
+## Midway itself
+
+Traced by hand from the map "Midway Islands, June, 1942" in Heinl, *Marines at Midway* (Marine Corps, 1948; public domain, on ibiblio's HyperWar site).
+
+| What | Rating | Basis |
+|---|---|---|
+| Shapes of Sand and Eastern Islands, three runways, scrub, hangars, fuel tanks, piers | Documented | The map; the tracing is good to about 20 m |
+| Reef and lagoon | Documented, coarse | The map's small inset; good to about 100 m |
+| Heights: 39 feet at most on Sand Island, 12 on Eastern | Documented | Heinl, chapter 1 |
+| Building sizes and heights, colors | Inferred | Drawn plainly from the map's marks |
+| Which runway was used, seconds between takeoffs, climb | Invented | The long runway, toward the northeast; 9 s apart for the flying boats, 14 s for the B-17s |
+| All 22 flying boats leave from the runway | Simplified | Heinl lists 16 of the kind with wheels on Eastern Island on May 31; the others would have used the water off Sand Island |
+
+Planes and boats parked on the islands, and the ships in the lagoon, are not shown yet.
+
 ## Lamps between the Japanese carriers
 
 - At about 4:00 the other three could barely be made out from *Akagi*, but reported their progress to her by lamp at intervals (P 173). At 4:26 *Akagi* ordered the launch by lamp (P 177). The strike's orders had been set out the afternoon before, also by lamp (P).

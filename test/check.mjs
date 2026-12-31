@@ -63,5 +63,7 @@ for (const [n, V] of [['full', LONG], ['real-time', REAL]]) { const f = v => Arr
 ok(LONG.shots.every(s => !s.glide || s.dur >= 2.3 && (s.rate ?? 1) > .8), 'every flight in the full story has time to be seen');
 { const by = n => usShips.filter(s => s.type === n).length, y = usShips.find(s => s.id === 'yorktown'), e = usShips.find(s => s.id === 'enterprise'); ok(usShips.length === 26 && by('carrier') === 3 && by('destroyer') === 15, `26 American ships: 3 carriers, 8 cruisers, 15 destroyers`);
   ok(Math.abs(Math.hypot(y.e - e.e, y.n - e.n) / 1852 - 10) < 1, 'Enterprise is about ten miles from Yorktown (Bates)'); const a = pose(e, at(4, 0), {}), b = pose(e, at(5, 0), {}); ok(Math.abs(Math.hypot(a.x - b.x, a.z - b.z) / 1852 - 13.5) < .1, 'and moves 13.5 miles in the hour');
+  { let bad = 0, top = 0; const f = places.filter(p => p.flight), a = {}, b = {}; for (const p of f) for (let t = p.t - 5; t < p.t + 400; t += .5) { pose(p, t, a); pose(p, t + .5, b); const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * 2; top = Math.max(top, d / p.v); if (!(d <= p.v * 1.15) || !(b.y > 0)) bad++; }
+    ok(f.length === 47 && !bad, `the ${f.length} American planes take off and climb without a jump (at most ${top.toFixed(2)} of cruising speed)`); }
   ok(places.filter(p => p.force).every(p => { const a = pose(p, at(4, 0), {}), b = pose(p, at(5, 0), {}); return Math.hypot(a.x - b.x, a.z - b.z) > 14000; }), 'every other Japanese force moves with the clock too'); }
 process.exit(bad ? 1 : 0);

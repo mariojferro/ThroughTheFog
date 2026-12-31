@@ -96,10 +96,12 @@ export const ROUTES = [
 // Bates gives the plan drawn here: 22 lines across the half circle from 200 to 020 degrees, at about 100 knots. Shattered
 // Sword has them all around the island. The B-17s left "immediately" after them (Bates) for the convoy; their minute and speed are inferred.
 // From Yorktown: ten planes to the north, out to 100 miles (combat narrative, Bates), at 4:20 or 4:31; which directions is invented.
+// gap: seconds between takeoffs, up: metres they climb to; both estimated. Sixteen of the flying boats were the kind with wheels,
+// based on Eastern Island (Marine Corps history); all of them take off from its runway here, which is a simplification.
 export const US_FLIGHTS = [
-  { id: 'pby', from: 'midway', t: at(4, 15), n: 22, bearings: [200, 380], knots: 100, name: 'Flying boats', note: '22 searching', label: 9 },
-  { id: 'b17', from: 'midway', t: at(4, 20), n: 1, to: 'convoy', knots: 150, name: 'B-17 bombers', note: '15, bound for the convoy', label: 0 },
-  { id: 'sbd', from: 'us', t: at(4, 20), n: 10, bearings: [270, 450], knots: 100, name: 'Yorktown’s search', note: '10 planes', label: 5 },
+  { id: 'pby', from: 'midway', t: at(4, 15), n: 22, bearings: [200, 380], knots: 100, name: 'Flying boats', note: '22 searching', label: 9, type: 'pby', gap: 9, up: 300 },
+  { id: 'b17', from: 'midway', t: at(4, 20), n: 15, to: 'convoy', knots: 150, name: 'B-17 bombers', note: '15, bound for the convoy', label: 0, type: 'b17', gap: 14, up: 900 },
+  { id: 'sbd', from: 'us', t: at(4, 20), n: 10, bearings: [270, 450], knots: 100, name: 'Yorktown’s search', note: '10 planes', label: 5, type: 'sbd', gap: 15, up: 450 },
 ];
 
 // The planned search: 300 miles out, then 60 to the left; Haruna's plane 150 and 40. Documented (Nagumo).

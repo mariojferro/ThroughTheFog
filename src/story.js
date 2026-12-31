@@ -77,8 +77,8 @@ const SHOTS = [
   { part: 5, look: MIDWAY, move: 1, yaw: 180, pitch: 84, dist: 420000,
     lines: [x('And there was a warning. Two days ago, a submarine watching Midway reported search planes out all day and work going on all night. Yamamoto’s flagship received it. The plan did not change.')], note: 'Reported; the submarine’s location is estimated' },
   // 6. The other side
-  { part: 6, look: MIDWAY, yaw: 180, pitch: [80, 82], dist: [170000, 200000], before: 1, lines: ['Midway is already awake.', 1], note: 'Documented' },
-  { part: 6, t: at(4, 15), until: at(4, 19, 40), look: MIDWAY, yaw: 180, pitch: [82, 84], dist: [200000, 240000],
+  { part: 6, look: MIDWAY, yaw: [214, 206], pitch: [27, 29], dist: [7600, 8200], before: 1, lines: [1.5, 'Midway is already awake.', 2], note: 'Documented. The islands are drawn from a 1942 map.' },
+  { part: 6, t: at(4, 15), until: at(4, 19, 40), look: MIDWAY, yaw: [206, 180], pitch: [29, 84], dist: [8200, 200000],
     lines: ['At a quarter past four, twenty-two flying boats leave the island to search the ocean. They are looking for Kido Butai.', 4], note: 'Documented. Their directions follow the plan in one source; another has them all around the island.' },
   { part: 6, glide: true, lines: [4.5] },
   { part: 6, look: US, yaw: 180, pitch: 82, dist: [330000, 290000],

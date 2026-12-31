@@ -13,6 +13,7 @@
 // Ours: the pale outline, so they show on a dark sea, and a dashed outline for an estimated location.
 import * as THREE from 'three';
 import { ships, usShips, usMoved, units, places, routes, spot, planes, pose, airborne, fleet } from './sim.js';
+import { ISLANDS } from './midway.js';
 import { DEPART, NM, KNOT, LABELS, PAST, SEARCH_LEGS, LAUNCHES, GATHER_RADIUS } from './data.js';
 
 const JP = '#d22a2a', US = '#2f7fd6', IVORY = '#f6f0df', JP_LINE = '#f0685c', US_LINE = '#6db4ff';
@@ -133,6 +134,7 @@ function searchPlan(t, camera, a) {
 // How long the nearest carrier-sized ship would look, in screen pixels. Decides between names and symbols.
 export function sizeOnScreen(t, camera) {
   let d = Infinity; for (const s of [...ships, ...usShips]) { pose(s, t, P); d = Math.min(d, Math.hypot(P.x - camera.position.x, camera.position.y, P.z - camera.position.z)); }
+  const m = places.find(p => p.id === 'midway'); d = Math.min(d, Math.hypot(m.e - camera.position.x, camera.position.y, m.n + camera.position.z) / 4); // the islands can be made out from farther away
   return 260 * H / 2 / Math.tan(camera.fov * Math.PI / 360) / d;
 }
 
@@ -192,17 +194,18 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
   // Planes too far off to make out, though the ships aren't: a small plane shape for each.
   const mini = (nearNames || symbols) && symbols > .02 ? 1 - map : 0;
   const seat = []; // each marker is far bigger than its plane, so where planes fly close together show only some: leaders first
-  if (mini > .02) for (const p of byRank) { if (!airborne(p, t)) continue; pose(p, t, P);
+  if (mini > .02) for (const p of [...byRank, ...places.filter(p => p.flight)]) { if (p.flight ? t < p.t || seen(p.flight) < .5 : !airborne(p, t)) continue; pose(p, t, P);
     const s = project(camera, P.x, P.y, P.z, a); if (!s || s.x < -9 || s.x > W + 9 || s.y < -9 || s.y > H + 9) continue; const px = p.len * focal / s.depth, k = mini * clamp((8 - px) / 3, 0, 1); if (k < .02) continue;
     if (seat.some(o => Math.abs(o[0] - s.x) < 10 && Math.abs(o[1] - s.y) < 10)) continue; seat.push([s.x, s.y]);
     const sx = s.x, sy = s.y, e = project(camera, P.x + Math.sin(P.heading) * s.depth * .02, P.y, P.z - Math.cos(P.heading) * s.depth * .02, b);
-    g.save(); g.globalAlpha = k; g.translate(sx, sy); if (e) g.rotate(Math.atan2(e.y - sy, e.x - sx)); g.scale(.42, .42); g.lineWidth = 3; g.strokeStyle = 'rgba(246,240,223,.8)'; g.stroke(SHAPE.plane); g.fillStyle = JP; g.fill(SHAPE.plane); g.restore();
+    g.save(); g.globalAlpha = k; g.translate(sx, sy); if (e) g.rotate(Math.atan2(e.y - sy, e.x - sx)); g.scale(.42, .42); g.lineWidth = 3; g.strokeStyle = 'rgba(246,240,223,.8)'; g.stroke(SHAPE.plane); g.fillStyle = p.flight ? US : JP; g.fill(SHAPE.plane); g.restore();
   }
 
   list.sort((x, y) => (y.big ? 1 : 0) - (x.big ? 1 : 0) || (x.tell ? -1 : y.tell ? 1 : 0) || (x.o === selected ? -1 : y.o === selected ? 1 : 0) || x.rank - y.rank || x.depth - y.depth);
   const drawn = []; if (words) taken.push(words); taken.push([0, 0, 230, 62], [W - 300, 0, 300, 42]); // and the corners
   for (const s of list) {
     if (words && s.o.kind !== 'place' && !s.big && !free(s.x - 17, s.y - 14, 34, 28)) continue;
+    if (s.o.flight === 'b17' && s.o.unnamed) continue;
     const sel = s.tell || s.o === selected || (selected?.unit && s.o === selected.unit), fade = map * s.alpha;
     if (s.o.kind === 'unit' && s.px > 9) { continue; }
     if (fade > .02) {
@@ -220,6 +223,9 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
     const close = map < .5, a = close ? s.alpha * nearNames * (1 - 2 * map) * (s.o.kind === 'place' ? 0 : clamp((s.px - (s.o.kind !== 'unit' ? 3 : mini > .02 ? .3 : 1.3)) / (mini > .02 && s.o.kind === 'unit' ? .2 : 1.2), 0, 1)) : s.fade * names * (2 * map - 1);
     if (s.o.kind === 'place' || s.big) { if (a > .02 && s.name) tag(s, a, s.o.side ?? (s.o.sub ? s.o.invented ? -1 : 0 : s.shape === 'island' ? 1 : 2)); continue; }
     if (a > .02) text(s, s.y + (close ? Math.min(s.px * .14, 48) + 10 : symbols > .02 ? s.shape === 'force' ? 26 : s.big ? 20 : 15 : 8), a, s.sel, close); }
+  if (map < .5 && nearNames > .02) { const m = places.find(p => p.id === 'midway'), n = nearNames * (1 - 2 * map), far = Math.hypot(m.e - camera.position.x, camera.position.y, m.n + camera.position.z);
+    if (far < 12000) for (const i of ISLANDS) { if (!i.name) continue; const p = project(camera, m.e + i.label[0], 0, -m.n - i.label[1], a); if (p) small(i.name, p.x, p.y + 26, n, 15); }
+    else if (far < 90000) { const p = project(camera, m.e, 0, -m.n, a); if (p) small('Midway', p.x, p.y + 30, n, 16); } }
   // Name the plane being followed, and any named airman's plane close by.
   if (show > .02 && names > .02) { for (const [p, d, over] of dates) if (p && p.x > 0 && p.x < W) small(d, p.x, p.y + (over ? 24 : -14), show);
     for (const [n, la, lo] of LABELS) { const { e, n: north } = spot([la, lo]), p = project(camera, e, 0, -north, a); if (p) small(n, p.x, p.y, show, 15); } }

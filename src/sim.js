@@ -1,6 +1,7 @@
 // Where everything is at any moment. Each position is worked out directly from the
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
+import { FIELD, FIELD_COURSE } from './midway.js';
 import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
   STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, US_FLIGHTS, US_FORCES, FLEET_AT_430, START, END, at } from './data.js';
 
@@ -71,7 +72,8 @@ export const places = PLACES.map(p => ({ ...p, len: 0,
 for (const f of US_FLIGHTS) { // each plane on its own straight line out
   const a = places.find(p => p.id === f.from), b = places.find(p => p.id === f.to);
   for (let i = 0; i < f.n; i++) { const deg = b ? Math.atan2(b.e - a.e, b.n - a.n) / D : f.bearings[0] + (f.bearings[1] - f.bearings[0]) * (i + .5) / f.n;
-    places.push({ id: `${f.id}-${i + 1}`, flight: f.id, name: f.name, note: f.note, unnamed: i !== f.label, len: 0, e: a.e, n: a.n, course: deg, t: f.t, v: f.knots * KNOT }); }
+    const t0 = f.t + i * f.gap, d = f.from === 'us' ? usMoved(t0) : FIELD;
+    places.push({ id: `${f.id}-${i + 1}`, type: f.type, up: f.up, deck0: f.from === 'us' ? 17 : 2, run: f.from === 'us' ? usC : FIELD_COURSE, flight: f.id, name: f.name, note: f.note, unnamed: i !== f.label, len: f.id === 'sbd' ? 10 : 20, e: a.e + d[0], n: a.n + d[1], course: deg, t: t0, v: f.knots * KNOT }); }
 }
 export const routes = ROUTES.map(r => ({ ...r, path: r.path.map(p => ({ ...spot(p), date: p[2] })) }));
 
@@ -257,13 +259,26 @@ export function planeEN(p, t) {
 }
 export const airborne = (p, t) => t >= p.launch + p.roll;
 
+// American planes: a run along the deck or runway, then a turn onto the search line. Simple curves, not flown second by second.
+function flightPose(o, t, out) {
+  const x = max(0, t - o.t), go = x - 9 * (1 - Math.exp(-x / 9)), h = o.course * D, dh = wrap(h - o.run), T = 45; // metres per knot build up over the first seconds
+  // Heading swings from the runway to the line between 20 and 65 seconds; summed in short steps so that it stays smooth.
+  const head = s => o.run + dh * ease((s - 20) / T); let e = 0, n = 0;
+  const end = min(x, 20 + T), k = 24, st = s => s - 9 * (1 - Math.exp(-s / 9));
+  for (let i = 0; i < k; i++) { const a = end * i / k, b = end * (i + 1) / k, w = (st(b) - st(a)) * o.v, q = head((a + b) / 2); e += w * sin(q); n += w * cos(q); }
+  if (x > end) { const w = (go - st(end)) * o.v; e += w * sin(h); n += w * cos(h); }
+  out.x = o.e + e; out.z = -(o.n + n); out.y = o.deck0 + (o.up - o.deck0) * ease(max(0, x - 14) / (o.up / 3)); out.heading = head(x); out.pitch = x > 14 && x < o.up / 3 + 14 ? .06 : 0;
+  out.bank = x > 20 && x < 20 + T ? dh * .18 * sin((x - 20) / T * PI) : 0; out.speed = o.v * (1 - Math.exp(-x / 9)); return out;
+}
+
 // Position plus the way it points. `out` is reused each frame.
 export function pose(o, t, out = {}) {
   if (o.kind === 'ship') {
     const [e, n] = shipEN(o, t); out.x = e; out.y = 0; out.z = -n; out.heading = o.us ? usC : course(t); out.pitch = out.bank = 0; return out;
   }
   if (o.kind === 'unit') return pose(o.planes.find(p => airborne(p, t)) ?? o.planes[0], t, out);
-  if (o.kind === 'place') { const go = o.flight ? max(0, t - o.t) * o.v : (o.knots ?? 0) * KNOT * (t - at(4, 30)), h = (o.course ?? 0) * D; out.x = o.e + sin(h) * go; out.y = 0; out.z = -(o.n + cos(h) * go); out.pitch = out.bank = 0; out.heading = h; return out; }
+  if (o.kind === 'place' && o.flight) return flightPose(o, t, out);
+  if (o.kind === 'place') { const go = (o.knots ?? 0) * KNOT * (t - at(4, 30)), h = (o.course ?? 0) * D; out.x = o.e + sin(h) * go; out.y = 0; out.z = -(o.n + cos(h) * go); out.pitch = out.bank = 0; out.heading = h; return out; }
   const b = planeEN(o, t); out.x = b[0]; out.y = b[1 + 1]; out.z = -b[1];
   out.pitch = out.bank = 0; out.heading = course(t) + (o.aim ?? 0);
   if (!airborne(o, t)) return out;

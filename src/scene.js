@@ -1,7 +1,8 @@
 // Draws the sea, sky, ships and planes as plain shapes at true size.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ships, usShips, planes, pose, find, sunHeight, SUN_BEARING, TYPES, SBD, spot } from './sim.js';
+import { ISLANDS, SCRUB, PAVED, BUILDINGS, REEF, LAGOON } from './midway.js';
+import { ships, usShips, places, planes, pose, find, sunHeight, SUN_BEARING, TYPES, SBD, spot } from './sim.js';
 import { LAND } from './land.js';
 import { WEATHER, TILE, cloudNoise, moonAt } from './weather.js';
 import { LAUNCHES, LAUNCH_SPAN, at } from './data.js';
@@ -251,7 +252,7 @@ for (const s of [...ships, ...usShips]) {
 }
 
 function plane(type) {
-  const us = type === 'sbd', { len: L, span: W } = us ? SBD : TYPES[type], r = L * .07, body = { zero: '#b9bfba', val: '#a9aa98', kate: '#3f5a43', jake: '#48604a', dave: '#8f988f', sbd: '#5f7689' }[type];
+  const big = { pby: { len: 19.5, span: 31.7 }, b17: { len: 22.7, span: 31.6 } }[type], us = big || type === 'sbd', { len: L, span: W } = big ?? (us ? SBD : TYPES[type]), r = L * .07, body = { zero: '#b9bfba', val: '#a9aa98', kate: '#3f5a43', jake: '#48604a', dave: '#8f988f', sbd: '#5f7689', pby: '#5f7689', b17: '#5c6350' }[type];
   const parts = [paint(new THREE.CylinderGeometry(r * .35, r, L * .7, 10).rotateX(Math.PI / 2).translate(0, 0, L * .15), body),
     paint(new THREE.CylinderGeometry(r, r * 1.05, L * .3, 10).rotateX(Math.PI / 2).translate(0, 0, -L * .33), '#2c3033')];
   const chord = L * .22, wing = new THREE.Shape(); // tapered wing seen from above
@@ -259,6 +260,7 @@ function plane(type) {
   parts.push(paint(new THREE.ExtrudeGeometry(wing, { depth: .18, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, -r * .4, -L * .13), body));
   parts.push(box(W * .36, .12, L * .11, 0, r * .3, L * .44, body), box(.14, L * .15, L * .13, 0, L * .08, L * .43, body));
   parts.push(box(r * .9, r * .8, L * (type === 'zero' ? .2 : .36), 0, r * .9, -L * .02, '#26343d'));
+  if (big) for (const x of type === 'pby' ? [-.1, .1] : [-.3, -.15, .15, .3]) parts.push(paint(new THREE.CylinderGeometry(.75, .75, 3.4, 10).rotateX(Math.PI / 2).translate(x * W, -r * .3, -L * .22), '#2c3033')); // engines
   if (us) for (const x of [-.36, .36]) { // white star on a blue disc
     const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = chord * (i % 2 ? .13 : .33), a = i * Math.PI / 5; star[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
     parts.push(disc(chord * .34, x * W, -r * .4 + .03, -L * .13, '#1f3a63'), paint(new THREE.ShapeGeometry(star).rotateX(-Math.PI / 2).translate(x * W, -r * .4 + .06, -L * .13), '#eef1f2')); }
@@ -281,6 +283,26 @@ for (const type of Object.keys(TYPES)) {
   m.frustumCulled = false; scene.add(m); fleetOf[type] = { list, m };
 }
 
+// The American planes in the air.
+const flights = Object.entries(Object.groupBy(places.filter(p => p.flight), p => p.type)).map(([type, list]) => { const m = new THREE.InstancedMesh(plane(type), solid, list.length); m.frustumCulled = false; scene.add(m); return { list, m }; });
+
+// ---- Midway --------------------------------------------------------------
+const midway = places.find(p => p.id === 'midway'), atoll = new THREE.Group(); atoll.position.set(midway.e, 0, -midway.n); scene.add(atoll);
+{ const shape = pts => new THREE.Shape(pts.map(([e, n]) => new THREE.Vector2(e, n))), up = g => g.rotateX(-Math.PI / 2), parts = [];
+  const slab = (pts, high, slope, hex, base = 0) => parts.push(paint(up(new THREE.ExtrudeGeometry(shape(pts), { depth: .1, bevelEnabled: true, bevelSize: slope, bevelOffset: -slope, bevelThickness: high / 2, bevelSegments: 2 })).translate(0, base + high / 2, 0), hex));
+  const level = (e, n) => ISLANDS[e < 0 ? 0 : 1].high;
+  for (const { shore, high } of ISLANDS) slab(shore, high, high > 2 ? 26 : 8, '#d8cba6');
+  SCRUB.forEach((s, i) => slab(s, i < 2 ? 5 : 2.5, 14, '#4d5f42', i < 2 ? 4.6 : 2));
+  PAVED.forEach(({ a, b, w }, i) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); parts.push(paint(new THREE.BoxGeometry(w, .3, L).rotateY(-Math.atan2(b[0] - a[0], b[1] - a[1])).translate((a[0] + b[0]) / 2, level(a[0]) + .25 + (i % 3) * .1, -(a[1] + b[1]) / 2), i < 3 ? '#8f8b80' : '#a29b88')); });
+  for (const { at: [e, n], w, l, h, turn, round } of BUILDINGS) { const y = level(e) + h / 2; parts.push(round ? paint(new THREE.CylinderGeometry(w / 2, w / 2, h, 18).translate(e, y, -n), '#8b9295') : paint(new THREE.BoxGeometry(w, h, l).rotateY(-turn * Math.PI / 180).translate(e, y, -n), h > 12 ? '#8d8d86' : '#a59f90')); }
+  atoll.add(new THREE.Mesh(mergeGeometries(parts), solid));
+  const shallow = inAir(new THREE.MeshBasicMaterial({ color: '#5fb0ae', transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide }), true), foam = inAir(new THREE.MeshBasicMaterial({ color: '#dfe9ea', transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide }), true);
+  const water = new THREE.Mesh(up(new THREE.ShapeGeometry(shape(LAGOON))), shallow); water.position.y = .15; water.renderOrder = -6; water.userData.water = true; atoll.add(water);
+  for (const line of REEF) { const c = new THREE.CatmullRomCurve3(line.map(([e, n]) => new THREE.Vector3(e, 0, -n))), p = [], N = 120; // surf along the reef, uneven in width
+    for (let i = 0; i <= N; i++) { const q = c.getPoint(i / N), d = c.getTangent(i / N), w = 55 + 45 * Math.abs(Math.sin(i * 1.7) * Math.sin(i * .6 + 1)); p.push([q.x - d.z * w, q.z + d.x * w], [q.x + d.z * w, q.z - d.x * w]); }
+    const v = []; for (let i = 0; i < N * 2; i++) for (const [x, z] of [p[i], p[i + 1], p[i + 2]]) v.push(x, 0, z);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const m = new THREE.Mesh(g, foam); m.position.y = .4; m.renderOrder = -5; atoll.add(m); } }
+
 // The officer with the red lantern, on Akagi's deck ahead of Shirane's fighter. The lantern and the circle are reported (P 178);
 // where the officer stood is estimated.
 const LANTERN = [at(4, 25, 44), at(4, 26, 3)], officer = new THREE.Group(), glow = [];
@@ -299,7 +321,7 @@ function lampOn(i, t) { // i: 0 Akagi, 1 Kaga, 2 Hiryu, 3 Soryu
   if (t > at(4, 25) || n % 5 === 4) return false; const who = 1 + n % 5 % 3; return flash && (i === who ? s < 9 : i === 0 && s > 10.5 && s < 12.5);
 }
 
-const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), NONE = new THREE.Vector3(1e-6, 1e-6, 1e-6), AQUA = C('#5fb0ae'), FOAM = C('#dfe9ea');
 export function setPixels(w, h) { U.screen.value.set(w, h); }
 export function update(t, camera, dist, sec, chart = 1) { // chart: strength of the grid lines and flat map, 0 to 1
   const h = sunHeight(t); look(h);
@@ -317,6 +339,9 @@ export function update(t, camera, dist, sec, chart = 1) { // chart: strength of 
   sun.target.updateMatrixWorld();
   const near = dist < 90000;
   for (const [s, g] of shipMesh) { g.visible = near; if (near) { pose(s, t, P); g.position.set(P.x, 0, P.z); g.rotation.y = -P.heading; } }
+  atoll.visible = U.flatMap.value < .6 && Math.hypot(camera.position.x - midway.e, camera.position.z + midway.n) < 3e5; for (const m of atoll.children) if (m.renderOrder) m.material.color.copy(m.userData.water ? AQUA : FOAM).multiplyScalar(clamp(.12 + now.light * .45, 0, 1));
+  for (const { list, m } of flights) { m.visible = dist < 90000 && t > list[0].t; if (!m.visible) continue;
+    list.forEach((p, i) => { pose(p, t, P); E.set(P.pitch, -P.heading, -P.bank); M.compose(V.set(P.x, P.y + 1.8, P.z), Q.setFromEuler(E), t < p.t ? NONE : ONE); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; }
   lamps.forEach((m, i) => { m.visible = near && lampOn(i, t); });
   { const a = (t - LANTERN[0]) / 1.5 * 2 * Math.PI, on = t > LANTERN[0] && t < LANTERN[1]; officer.visible = near && dist < 3000 && t > at(4, 20) && t < at(4, 33); for (const m of glow) { m.visible = on; m.position.set(Math.sin(a) * .95, 1.5 + Math.cos(a) * .95, .3); } }
   for (const l of deckLights) { l.visible = near && t > l.userData.on && t < l.userData.off; }

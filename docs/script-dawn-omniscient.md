@@ -314,6 +314,7 @@ December 31, 2026, from Mario's notes on the built chapter:
 - **6.3 to 6.6:** the carriers are named first, then seen close up.
 - **8.12 and 8.13** split the lamp from the lantern, so each can be shown.
 - **13.3** says what the planes outside the circles are. **13.5** goes with a close view of one group forming up.
+- **6.1** now shows Midway itself, close enough to see both islands and the runways, before the camera rises with the flying boats. The words are unchanged.
 - **15.2** (the B-17s) moved up and became a core line, because the map shows them.
 
 ## What changed from the approved script
