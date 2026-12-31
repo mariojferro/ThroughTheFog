@@ -16,6 +16,7 @@ Sources:
 - **[N]** [Nagumo's report](https://www.ibiblio.org/hyperwar/Japan/IJN/rep/Midway/Nagumo/index.html), US Navy translation, 1947. Read directly, for this period.
 - **[B]** [Naval War College analysis](https://archive.org/stream/battleofmidwayin00bate/battleofmidwayin00bate_djvu.txt), 1948, by Bates. Its account of the Japanese side draws heavily on [N], so agreement between the two is not independent confirmation. Read from a rough machine scan, for this period.
 - **[S]** Craig Symonds, *The Battle of Midway* (2011), chapter 11. A modern history. Read from a web copy of the text with no page numbers or endnotes, so we can't yet see what each claim rests on. Check against the book before final use.
+- **[C]** *Battle of Midway* combat narrative, Office of Naval Intelligence, reprinted by the Navy in 2017. A wartime account: useful for American movements, unreliable on the Japanese, since it credits torpedo hits that never happened. Only the passages on the morning of June 4 have been read.
 - **[W]** Wikipedia's [Midway order of battle](https://en.wikipedia.org/wiki/Midway_order_of_battle). Used only for the ship list.
 
 ## Proposed scope
@@ -60,9 +61,9 @@ Outside the scene, but useful to a God's eye narrator.
 |---|---|---|---|---|
 | 3:55 or 4:00 | Midway sends up fighters to cover its own takeoffs. | Documented; B says 3:55, S 4:00 | B, S | US |
 | about 4:15 | Midway sends out its flying boats to search. | Documented; B and S say 22, other accounts 11 | B, S | US |
-| 4:20 | *Yorktown* sends up six fighters to patrol. | Reported | S | US |
+| 4:20 | *Yorktown* sends up fighters to patrol; S says six. | Documented | C, S | US |
 | 4:30 | The American carriers are 215 nautical miles away, bearing 83°. | Documented | B | Japan didn't know they were there; the US didn't know where Nagumo was |
-| 4:31 | *Yorktown* launches 10 aircraft to search. | Documented | B | US |
+| 4:31 | *Yorktown* launches 10 aircraft to search. | Documented; C says 4:20 | B, C | US |
 
 The Americans first sight the Japanese force after this piece ends, between about 5:20 and 5:34. Sources disagree on the minute.
 
@@ -137,6 +138,6 @@ Midway's radar picked it up at 5:53, 93 nautical miles out (B). That is about 14
 6. **Haruna's plane.** [N]'s text says Type 95, its table says Type 0.
 7. **Crews.** Only strike leaders are named so far.
 8. ***Tone*'s first plane.** [N] logs an antisubmarine plane at 4:38 and the line 3 scout at 4:42. [S] has her first launch at 4:45. We follow [N].
-9. **The American carriers.** [B]'s figures put them about 190 miles north-northeast of Midway. [S] has 320 miles northwest, which would be on the Japanese side. We follow [B].
+9. **The American carriers.** [B]'s figures put them about 190 miles north-northeast of Midway. [S] has 320 miles northwest, which would be on the Japanese side. [C] says about 200 miles north, which supports [B]. We follow [B].
 
-*Shattered Sword* is the best lead for 1 to 3. A paid or library copy is needed. [S]'s endnotes 1 to 6 for chapter 11 would show where the 11 Zeros, the launch pace and the deck scenes come from. The scenes may trace to Fuchida, who [S] says watched from *Akagi*'s bridge, and whose account is disputed in places.
+*Shattered Sword* (Parshall and Tully) is the best lead for 1 to 3. Mario owns it and has added a PDF to the Drive folder. Drive's text reader stops in chapter 3, before the part we need. By the PDF's contents links, the formation diagram for 4:30 (figure 7-2) is on PDF page 172, chapter 7 on 166 to 188, the fighter chronology on 615 to 623 and the flight rosters on 624 to 632. [S]'s endnotes 1 to 6 for chapter 11 would show where the 11 Zeros, the launch pace and the deck scenes come from. The scenes may trace to Fuchida, who [S] says watched from *Akagi*'s bridge, and whose account is disputed in places.
