@@ -1,11 +1,12 @@
 # Timeline: the start of June 4, 1942
 
-First draft, December 29, 2026. Covers the Japanese carrier force from the first alarm of the night to about 5:00 in the morning.
+Second draft, December 31, 2026. Covers the Japanese carrier force from the first alarm of the night to about 5:00 in the morning.
 
 ## How to read it
 
 - **Times are local Midway time** (UTC minus 12). Nagumo's report uses Tokyo time and dates this day June 5. Local time is three hours later on the clock, one day earlier: his 0130 June 5 is 4:30 June 4.
-- **Documented:** a source below states it. That doesn't make it certain; conflicts are listed further down.
+- **Documented:** a primary source or [B] states it. That doesn't make it certain; conflicts are listed further down.
+- **Reported:** a modern history states it, and we haven't seen its evidence.
 - **Inferred:** worked out from documented facts. The working is given.
 - **Invented:** filled in with no evidence. There are none in this draft.
 - **Secondhand:** seen only in a search summary of a later book or article. Not to be used until checked.
@@ -14,6 +15,7 @@ Sources:
 
 - **[N]** [Nagumo's report](https://www.ibiblio.org/hyperwar/Japan/IJN/rep/Midway/Nagumo/index.html), US Navy translation, 1947. Read directly, for this period.
 - **[B]** [Naval War College analysis](https://archive.org/stream/battleofmidwayin00bate/battleofmidwayin00bate_djvu.txt), 1948, by Bates. Its account of the Japanese side draws heavily on [N], so agreement between the two is not independent confirmation. Read from a rough machine scan, for this period.
+- **[S]** Craig Symonds, *The Battle of Midway* (2011), chapter 11. A modern history. Read from a web copy of the text with no page numbers or endnotes, so we can't yet see what each claim rests on. Check against the book before final use.
 - **[W]** Wikipedia's [Midway order of battle](https://en.wikipedia.org/wiki/Midway_order_of_battle). Used only for the ship list.
 
 ## Proposed scope
@@ -25,11 +27,17 @@ Sources:
 | Time | Event | Rating | Source | Who knew |
 |---|---|---|---|---|
 | 2:30 or 2:50 | *Akagi* twice sights what she takes for aircraft in the clouds. Hands to battle stations. The report itself doubts the sighting. | Documented; time conflicts within [N] | N | Japan |
+| 2:45 | *Akagi*'s air and maintenance crews start work on the strike aircraft. | Reported | S | Japan |
 | 3:30 | Fleet takes up screen cruising disposition #1. Course 130°. | Documented | N | Japan |
 | 3:32 | Nagumo signals the fleet to plan movements for west winds. | Documented | N | Japan |
 | 3:54 | Speed 20 knots. | Documented | N | Japan |
 | **4:00** | **All hands ordered to stations.** | Documented | N | Japan |
+| 4:00 | A bugle sounds on *Akagi*. Aircraft are on the flight decks, some with engines warming up. | Reported | S | Japan |
+| before 4:30 | The carriers turn away from each other to open up their box formation for launching. | Reported | S | Japan |
+| just before 4:30 | 11 Zeros take off first, to patrol over the fleet. | Reported; conflicts with [B] | S | Japan |
 | **4:30** | **The Midway strike begins taking off: 108 aircraft from four carriers.** | Documented; only one time is given for the whole launch | N, B | Japan |
+| about 4:37 to 4:39 | Last strike aircraft leaves the deck. | Inferred, see below | S | Japan |
+| after the last takeoff | *Akagi*'s loudspeakers order the second wave prepared. It is armed below in the hangars, leaving the flight decks clear. | Reported | S | Japan |
 | 4:30 to 5:00 | *Akagi* and *Kaga* each launch one search plane; *Haruna* launches one. Exact times not given. | Documented | N | Japan |
 | 4:35 | *Chikuma*'s No. 1 plane leaves on search line 5. | Documented | N | Japan |
 | 4:38 | *Chikuma*'s No. 4 plane leaves on search line 6. | Documented | N | Japan |
@@ -50,7 +58,9 @@ Outside the scene, but useful to a God's eye narrator.
 
 | Time | Event | Rating | Source | Who knew |
 |---|---|---|---|---|
-| about 4:15 | Midway sends out its flying boats to search. | Documented; B says 22, other accounts say 11 | B | US |
+| 3:55 or 4:00 | Midway sends up fighters to cover its own takeoffs. | Documented; B says 3:55, S 4:00 | B, S | US |
+| about 4:15 | Midway sends out its flying boats to search. | Documented; B and S say 22, other accounts 11 | B, S | US |
+| 4:20 | *Yorktown* sends up six fighters to patrol. | Reported | S | US |
 | 4:30 | The American carriers are 215 nautical miles away, bearing 83°. | Documented | B | Japan didn't know they were there; the US didn't know where Nagumo was |
 | 4:31 | *Yorktown* launches 10 aircraft to search. | Documented | B | US |
 
@@ -103,20 +113,30 @@ Only the 4:30 position is documented (B). The rest is inferred by running the lo
 - **Light (calculated):** at 4:00 the sun is 12° below the horizon: near dark. At 4:30 it is 6° below: enough to make out ships and horizon. By 5:00 it is rising. The timing fits [N], which describes 4:30 as "30 minutes before dawn".
 - **Moon (calculated, approximate):** about two-thirds lit and high in the south at 4:00, so there would be some light between the clouds.
 - **Cloud:** eight-tenths cover, base 500 to 1,000 meters, visibility 40 km (N, carrier air reports). The strike would have climbed through or around it.
-- **Sea and wind:** calm sea, wind from the southeast or south-southeast (B). Strength is unclear: the text says light, while a chart label may read 8 meters per second, about 16 knots.
+- **Sea and wind:** sources conflict on the sea: calm (B) or choppy (S). Wind from the southeast or south-southeast (B). Strength is unclear: the text says light, while a chart label may read 8 meters per second, about 16 knots.
+
+## Pace of the launch
+
+- **Interval:** each carrier sent off an aircraft every 15 to 20 seconds, all four launching at once (S).
+- **Duration (inferred):** 27 aircraft per carrier at that rate takes about 7 to 9 minutes, so the last leaves at about 4:37 to 4:39 if the first left at exactly 4:30.
+- **Takeoff:** no catapults. A Zero could lift off in as little as 230 feet; the bombers needed more (S).
+- **Forming up:** aircraft circled the fleet until all had joined, then flew southeast as the sky turned from dark to pinkish gray (S).
+- **Wind check (inferred):** aircraft needed at least 27 knots of wind over the deck (S). At the logged 20 knots, that takes at least 7 knots of headwind, so the wind was probably stronger than a very light breeze.
 
 ## When the strike left
 
-Midway's radar picked it up at 5:53, 93 nautical miles out (B). That is about 147 miles from the launch point. At an assumed 120 to 140 knots, the flight takes 63 to 74 minutes, so it left between about 4:39 and 4:50. A secondhand figure of 4:45 fits.
+Midway's radar picked it up at 5:53, 93 nautical miles out (B). That is about 147 miles from the launch point. At an assumed 120 to 140 knots, the flight takes 63 to 74 minutes, so it left between about 4:39 and 4:50. That leaves a few minutes for forming up after the last takeoff, so the two calculations agree. A secondhand figure of 4:45 also fits.
 
 ## Conflicts and gaps
 
-1. **Where each ship was.** [N] names the formation but doesn't describe it. This is the biggest gap: without it we can't place 20 ships. Secondhand accounts give a loose box with carriers up to 8,000 meters apart.
-2. **Fighter patrol.** [N] records no patrol launch before 5:43, and [B] thinks none was up. Secondhand accounts say 11 Zeros launched before the strike, or that *Akagi* sent three up at 4:45. This changes what is in the sky.
-3. **Launch order and pace.** Which aircraft left first, how fast and how they circled is not in either source. A secondhand figure puts all 108 up in about seven minutes.
-4. **Why *Tone*'s No. 4 was late.** [N] gives the delay but no reason. Later explanations differ.
+1. **Where each ship was.** [N] names the formation but doesn't describe it. This is the biggest gap: without it we can't place 20 ships. [S] confirms a box that opened up for the launch, but gives no distances or positions. A secondhand account puts the carriers up to 8,000 meters apart.
+2. **Fighter patrol.** [S] says 11 Zeros went up just before the strike. [N] records no patrol launch before 5:43, though it logs other launches, and [B] thinks none was up. A secondhand account of *Akagi*'s flight log has three going up at 4:45. Working assumption: 11, from [S], until we see its evidence. Which carriers they came from isn't stated.
+3. **Launch order within each deck load.** Pace is now covered; which strike aircraft went first is not. Fighters first is likely, since they need the shortest run, but no source we have says so.
+4. **Why *Tone*'s No. 4 was late.** [N] gives the delay but no reason. [S] lists delayed orders, the catapult, or the plane itself, without choosing.
 5. **Destroyers.** [W] lists 11 with the force; [B] counts 12.
 6. **Haruna's plane.** [N]'s text says Type 95, its table says Type 0.
 7. **Crews.** Only strike leaders are named so far.
+8. ***Tone*'s first plane.** [N] logs an antisubmarine plane at 4:38 and the line 3 scout at 4:42. [S] has her first launch at 4:45. We follow [N].
+9. **The American carriers.** [B]'s figures put them about 190 miles north-northeast of Midway. [S] has 320 miles northwest, which would be on the Japanese side. We follow [B].
 
-*Shattered Sword* is the best lead for 1 to 3. A paid or library copy is needed.
+*Shattered Sword* is the best lead for 1 to 3. A paid or library copy is needed. [S]'s endnotes 1 to 6 for chapter 11 would show where the 11 Zeros, the launch pace and the deck scenes come from. The scenes may trace to Fuchida, who [S] says watched from *Akagi*'s bridge, and whose account is disputed in places.
