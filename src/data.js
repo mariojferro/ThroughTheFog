@@ -39,7 +39,7 @@ export const INVENTED_DESTROYERS = [
 // Places far from the fleet, as bearing and distance from it at 4:30. Documented (Bates).
 export const PLACES = [
   { id: 'midway', name: 'Midway', bearing: 134, nm: 240, kind: 'island' },
-  { id: 'us', name: 'American carriers', note: 'Enterprise, Hornet, Yorktown', bearing: 83, nm: 215, kind: 'us', course: 210 }, // course: ordered for the night (Bates); still held at 4:30 is inferred
+  { id: 'us', name: 'American carriers', note: 'Enterprise, Hornet, Yorktown', bearing: 83, nm: 215, kind: 'us', course: 210, knots: 13.5 }, // course and speed: ordered for the night (Bates); still held at 4:30 is inferred
 ];
 
 // Japanese submarines near Midway, by latitude and longitude. The two lines are from Yamamoto's orders
@@ -48,7 +48,7 @@ export const PLACES = [
 // is invented. Three more, I-121 to I-123, were sent to French Frigate Shoals and Laysan, and aren't shown.
 export const FLEET_AT_430 = [30.95, 179.28];
 export const SUBS = [
-  { id: 'sub-168', name: 'I-168', note: 'place invented', at: [27.95, -177.62], invented: true },
+  { id: 'sub-168', name: 'I-168', note: 'location estimated', at: [27.95, -177.62], invented: true },
   ...line('sub-a', 'Seven submarines', 'I-156 to I-159, I-162, I-165, I-166', 7, [28.333, -162.333], [26, -165]),
   ...line('sub-b', 'Four submarines', 'I-169, I-171, I-174, I-175', 4, [23.5, -166.333], [20, -166.333]),
 ];
@@ -58,14 +58,27 @@ function line(id, name, note, n, a, b) {
 
 // The rest of the Japanese fleet near Midway, at 4:30. Worked out from Bates's positions, courses and speeds;
 // see docs/timeline-dawn.md. Most are inferred, and could be off by 50 miles or more.
+// knots: how fast each moves. Main Body, convoy and minesweepers: Bates. Guard Force, Kondo and Kurita: assumed.
 // side: where the name goes (-1 left, 1 right, 0 above, 2 below). minor: named only where there is room.
 export const FORCES = [
-  { id: 'main', name: 'Main Body, Yamamoto', note: '3 battleships, 1 small carrier', at: [34.68, 169.50], course: 95, side: -1 },
-  { id: 'guard', name: 'Takasu', note: '4 battleships', at: [36.99, 167.92], course: 45, side: -1, minor: true },
-  { id: 'kondo', name: 'Kondo', note: '2 battleships, 1 small carrier', at: [27.5, 173.5], course: 81, side: -1 },
-  { id: 'convoy', name: 'Invasion convoy, Tanaka', note: '5,000 troops', at: [27.05, 174.01], course: 81, side: 3 },
-  { id: 'kurita', name: 'Kurita', note: '4 cruisers', at: [27.21, 175.15], course: 81, side: 1, minor: true },
-  { id: 'mines', name: 'Minesweepers', note: '', at: [25.76, 176.73], course: 62, side: 1, minor: true },
+  { id: 'main', name: 'Main Body, Yamamoto', note: '3 battleships, 1 small carrier', at: [34.68, 169.50], course: 95, side: -1, knots: 15 },
+  { id: 'guard', name: 'Takasu', note: '4 battleships', at: [36.99, 167.92], course: 45, side: -1, minor: true, knots: 15 },
+  { id: 'kondo', name: 'Kondo', note: '2 battleships, 1 small carrier', at: [27.5, 173.5], course: 81, side: -1, knots: 12 },
+  { id: 'convoy', name: 'Invasion convoy, Tanaka', note: '5,000 troops', at: [27.05, 174.01], course: 81, side: 3, knots: 12 },
+  { id: 'kurita', name: 'Kurita', note: '4 cruisers', at: [27.21, 175.15], course: 81, side: 1, minor: true, knots: 12 },
+  { id: 'mines', name: 'Minesweepers', note: '', at: [25.76, 176.73], course: 62, side: 1, minor: true, knots: 8 },
+];
+
+// The American ships near Midway at dawn: Yorktown's Task Force 17, and Enterprise and Hornet's Task Force 16 about
+// ten miles south of it (Bates, for the night; still so at 4:30 is inferred). Which ships were there is documented.
+// Where each one sat inside its force is ESTIMATED: a ring of escorts around the carriers, nothing more.
+// Metres ahead and right of the force's middle. Sizes are from general knowledge, unchecked.
+const YORKTOWN_CLASS = { type: 'carrier', len: 247, beam: 25.4, deck: [244, 26.2, 17], island: 1 };
+export const US_FORCES = [
+  { n: 0, ships: [{ id: 'yorktown', name: 'Yorktown', ahead: 0, right: 0, ...YORKTOWN_CLASS }],
+    cruisers: ['Astoria', 'Portland'], destroyers: ['Hammann', 'Anderson', 'Hughes', 'Morris', 'Russell', 'Gwin'], rings: [1700, 2900] },
+  { n: -10 * NM, ships: [{ id: 'enterprise', name: 'Enterprise', ahead: 0, right: 750, parked: 33, ...YORKTOWN_CLASS }, { id: 'hornet', name: 'Hornet', ahead: 0, right: -750, parked: 33, ...YORKTOWN_CLASS }],
+    cruisers: ['New Orleans', 'Minneapolis', 'Vincennes', 'Northampton', 'Pensacola', 'Atlanta'], destroyers: ['Phelps', 'Worden', 'Monaghan', 'Aylwin', 'Balch', 'Conyngham', 'Benham', 'Ellet', 'Maury'], rings: [2300, 3700] },
 ];
 
 // Routes across the wide map. path: latitude, longitude, and a date to show there. loose: only the ends are known,

@@ -107,6 +107,26 @@ Where the other Japanese forces near Midway were at 4:30. B gives positions at o
 - **Dashed arrows:** planned course only. The carriers were to hold 135° at 24 knots for three and a half hours (N).
 - **Coastlines:** Natural Earth, public domain, simplified.
 
+## The American ships
+
+Shown as plain shapes since December 31, 2026.
+
+| What | Rating | Source |
+|---|---|---|
+| Course 210°, 13.5 knots, zigzagging toward the 4:30 position. The scene holds this all hour, without the zigzags; that is inferred | Documented for the night | B |
+| Task Force 16 (*Enterprise*, *Hornet*) about 10 miles south of Task Force 17 (*Yorktown*). Still so at 4:30 is inferred | Documented for the night | B |
+| 26 ships: 3 carriers, 8 cruisers, 15 destroyers, by name | Reported | W, order of battle |
+| *Enterprise* and *Hornet* waiting with planes on deck | Documented | B |
+| Weather at 4:30: four-tenths cumulus, wind 5 knots from the southeast, smooth sea, excellent visibility | Documented | B |
+
+- **Estimated:** where each ship sat inside its force (a ring of escorts, nothing more), how far apart *Enterprise* and *Hornet* were, and 33 dive bombers on each deck.
+- **Not matched yet:** the scene's cloud there is somewhat thicker than four-tenths, and the sea is as rough as around the Japanese.
+
+## Lamps between the Japanese carriers
+
+- At about 4:00 the other three could barely be made out from *Akagi*, but reported their progress to her by lamp at intervals (P 173). At 4:26 *Akagi* ordered the launch by lamp (P 177). The strike's orders had been set out the afternoon before, also by lamp (P).
+- **Invented:** which carrier signals in which minute, *Akagi*'s short answers, and the flashes themselves.
+
 ## Japanese submarines
 
 None were with the carriers. All were far to the east or at Midway.

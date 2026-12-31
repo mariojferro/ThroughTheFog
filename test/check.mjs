@@ -1,5 +1,5 @@
 // Checks the movement against the timeline: launch times, counts, speeds, no jumps.
-import { places, planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
+import { places, planes, units, ships, usShips, planeEN, airborne, fleet, pose } from '../src/sim.js';
 import { readFileSync } from 'node:fs';
 import { SHORT, LONG, REAL } from '../src/story.js';
 const SHOTS = LONG.shots;
@@ -43,9 +43,9 @@ for (const V of [SHORT, LONG]) for (const [i, id] of [['akagi-f-0', 'Shirane'], 
   const script = [...text.matchAll(/^> \*\*(\d+\.\d+) ([CE])\*\* (.*)$/gm)].map(m => [m[1], m[2], plain(m[3].replace(/ \*\([^)]*\)\*$/, ''))]);
   const told = V => { const r = {}; for (const s of V.shots) s.ids.forEach((id, i) => { if (id) r[id] = plain((r[id] ?? '') + ' ' + s.lines[i]); }); return JSON.stringify(Object.entries(r)); };
   const want = f => JSON.stringify(script.filter(f).map(([id, , l]) => [id, l]));
-  ok(script.length === 98 && told(LONG) === want(() => true), `the full story matches the script (${script.length} lines)`);
+  ok(script.length === 102 && told(LONG) === want(() => true), `the full story matches the script (${script.length} lines)`);
   ok(told(SHORT) === want(l => l[1] === 'C'), `the short one is exactly its ${script.filter(l => l[1] === 'C').length} core lines`);
-  ok(told(REAL) === want(l => l[0] !== '13.3'), 'real time has every line except the one about sped-up time'); }
+  ok(told(REAL) === want(l => !l[2].startsWith('These are six minutes')), 'real time has every line except the one about sped-up time'); }
 for (const V of [SHORT, LONG]) ok(V.shots.every((s, i, a) => !i || s.t >= a[i - 1].t + a[i - 1].dur * (a[i - 1].rate ?? 1) - .01), 'the story never runs backwards');
 ok(REAL.shots.every((s, i) => !s.rate && Math.abs(s.t - (i ? REAL.shots[i - 1].t + REAL.shots[i - 1].dur : START)) < .01) && Math.abs(REAL.length - (END - START)) < .01, `the real-time version skips nothing and never speeds up (${REAL.shots.length} shots, ${(REAL.length / 60).toFixed(0)} minutes)`);
 ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => p.id === s.look).launch <= s.t + 15), 'quiet shots of a plane start once it is leaving or in the air'); console.log(`      the story lasts ${(SHORT.length / 60).toFixed(1)} minutes, the full one ${(LONG.length / 60).toFixed(1)}`);
@@ -57,4 +57,11 @@ ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => 
   ok(Math.abs(nm('main') - 542) < 15, `Yamamoto is ${nm('main').toFixed(0)} nm from the carriers (Bates: 542)`);
   ok(Math.hypot(S.guard.e - S.mines.e, S.guard.n - S.mines.n) / 1609 < 1000, 'the fleet spreads across nearly a thousand miles');
   for (const T of [SHORT, LONG, REAL]) ok(['main', 'convoy', 'subs', 'us', 'route-carriers', 'pby', 'sbd', 'b17', 'past'].every(w => T.seen(w, 0) === 0 && T.seen(w, T.length) === 1), 'the map holds each force back, then shows it'); }
+// The camera flies between shots in the full and real-time versions; it never cuts.
+for (const [n, V] of [['full', LONG], ['real-time', REAL]]) { const f = v => Array.isArray(v) ? v[0] : v, l = v => Array.isArray(v) ? v[1] : v, bad = V.shots.filter((s, i, a) => i && !s.glide && !a[i - 1].glide && !s.from && (String(s.look) !== String(a[i - 1].look) || Math.abs(Math.log(f(s.dist) / l(a[i - 1].dist))) > .1 || Math.abs(f(s.yaw) - l(a[i - 1].yaw)) > 5));
+  ok(!bad.length, `the ${n} story never cuts (${V.shots.filter(s => s.glide).length} flights${bad.length ? '; cuts before ' + bad.map(s => s.part + ':' + s.look) : ''})`); }
+ok(LONG.shots.every(s => !s.glide || s.dur >= 2.3 && (s.rate ?? 1) > .8), 'every flight in the full story has time to be seen');
+{ const by = n => usShips.filter(s => s.type === n).length, y = usShips.find(s => s.id === 'yorktown'), e = usShips.find(s => s.id === 'enterprise'); ok(usShips.length === 26 && by('carrier') === 3 && by('destroyer') === 15, `26 American ships: 3 carriers, 8 cruisers, 15 destroyers`);
+  ok(Math.abs(Math.hypot(y.e - e.e, y.n - e.n) / 1852 - 10) < 1, 'Enterprise is about ten miles from Yorktown (Bates)'); const a = pose(e, at(4, 0), {}), b = pose(e, at(5, 0), {}); ok(Math.abs(Math.hypot(a.x - b.x, a.z - b.z) / 1852 - 13.5) < .1, 'and moves 13.5 miles in the hour');
+  ok(places.filter(p => p.force).every(p => { const a = pose(p, at(4, 0), {}), b = pose(p, at(5, 0), {}); return Math.hypot(a.x - b.x, a.z - b.z) > 14000; }), 'every other Japanese force moves with the clock too'); }
 process.exit(bad ? 1 : 0);

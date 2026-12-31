@@ -1,7 +1,7 @@
 // Draws the sea, sky, ships and planes as plain shapes at true size.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ships, planes, pose, sunHeight, SUN_BEARING, TYPES, spot } from './sim.js';
+import { ships, usShips, planes, pose, find, sunHeight, SUN_BEARING, TYPES, SBD, spot } from './sim.js';
 import { LAND } from './land.js';
 import { WEATHER, TILE, cloudNoise, moonAt } from './weather.js';
 import { LAUNCHES, LAUNCH_SPAN, at } from './data.js';
@@ -182,6 +182,15 @@ function hull(len, beam, h, hex) {
 }
 const GREY = '#6f7880', DARK = '#525b63', WOOD = '#b1935f', RED = '#c4161c', IVORY = '#ece8dc';
 
+const USGREY = '#5d6c7c', USDARK = '#46535f', USDECK = '#56636e';
+function usCarrier(s) { // Yorktown class: blue-stained deck, island with the funnel in it to starboard, no red sun
+  const [dl, dw, dh] = s.deck, parts = [hull(s.len, s.beam * .92, dh * .62, USGREY)];
+  parts.push(box(dw * .8, dh * .4, dl * .78, 0, dh * .74, dl * .02, USDARK), box(dw, 1.2, dl, 0, dh - .6, 0, USDECK));
+  for (const x of [-.3, 0, .3]) parts.push(box(.5, .1, dl * .94, x * dw, dh + .05, 0, '#aab4bb'));
+  for (const z of [-.27, .05, .33]) parts.push(box(dw * .55, .1, 14, 0, dh + .06, z * dl, '#4a555f')); // lifts
+  const ix = dw / 2 + 2.5; parts.push(box(7, 7, 38, ix, dh + 3.5, -dl * .04, USGREY), box(6, 10, 18, ix, dh + 12, dl * .005, USGREY), box(5.5, 6, 9, ix, dh + 10, -dl * .1, USGREY), tube(.6, 20, ix, dh + 24, -dl * .07, USDARK));
+  return parts;
+}
 function carrier(s) {
   const [dl, dw, dh] = s.deck, top = dh, side = s.island, f = -1, parts = [hull(s.len, s.beam * .92, dh * .62, GREY)];
   parts.push(box(dw * .8, dh * .4, dl * .78, 0, dh * .74, dl * .02, DARK), box(dw, 1.2, dl, 0, top - .6, 0, WOOD));
@@ -198,6 +207,7 @@ function carrier(s) {
   return parts;
 }
 function warship(s) {
+  const GREY = s.us ? USGREY : '#6f7880', DARK = s.us ? USDARK : '#525b63';
   const L = s.len, b = s.beam, big = s.type === 'battleship', dd = s.type === 'destroyer', h = big ? 8 : dd ? 4 : 6.5;
   const parts = [hull(L, b, h, GREY)];
   const mid = b * .5, tw = big ? 9 : dd ? 3.4 : 6;
@@ -208,7 +218,7 @@ function warship(s) {
   for (const [z, up] of guns) { const y = h + 1.2 + up * h * .4, dir = z < 0 ? -1 : 1;
     parts.push(box(tw, h * .4, tw * 1.1, 0, y, L * z, GREY));
     for (const x of [-.2, .2]) parts.push(box(tw * .1, tw * .1, tw * 1.5, x * tw, y, L * z + dir * tw * 1.1, DARK)); }
-  if (s.type === 'heavy cruiser') parts.push(box(b * .8, .6, L * .3, 0, h + .4, L * .32, '#7d6a4c')); // floatplane deck aft
+  if (s.type === 'heavy cruiser' && !s.us) parts.push(box(b * .8, .6, L * .3, 0, h + .4, L * .32, '#7d6a4c')); // floatplane deck aft
   return parts;
 }
 const solid = inAir(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
@@ -222,9 +232,9 @@ function wake(s) {
   const m = new THREE.Mesh(g, wakeMat); m.position.y = .2; m.renderOrder = -5; return m;
 }
 const shipMesh = new Map(), deckLights = [], lamps = [];
-for (const s of ships) {
-  const g = new THREE.Group(); g.add(new THREE.Mesh(mergeGeometries(s.deck ? carrier(s) : warship(s)), solid), wake(s));
-  if (s.deck) { // white along the centre and edges, red at the stern
+for (const s of [...ships, ...usShips]) {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(mergeGeometries(s.deck ? s.us ? usCarrier(s) : carrier(s) : warship(s)), solid), wake(s));
+  if (s.deck && !s.us) { // white along the centre and edges, red at the stern
     const [dl, dw, dh] = s.deck, p = [], c = [];
     for (let i = 0; i <= 22; i++) for (const x of [-.48, 0, .48]) { p.push(x * dw, dh + .5, (i / 22 - .5) * dl * .97); c.push(1, .95, .8); }
     for (let i = 0; i <= 8; i++) { p.push((i / 8 - .5) * dw, dh + .3, dl / 2 + .4); c.push(1, .12, .08); }
@@ -232,15 +242,16 @@ for (const s of ships) {
     const L = LAUNCHES.find(l => l.ship === s.id), pts = new THREE.Points(q, inAir(new THREE.PointsMaterial({ size: .7, vertexColors: true, transparent: true, depthWrite: false }), true));
     pts.userData = { on: at(4, 22), off: L.t + LAUNCH_SPAN + 60 }; deckLights.push(pts); g.add(pts);
   }
-  if (s.deck) { // the signal lamp, on the front of the bridge: use reported (P 173, 177), flashes invented
+  if (s.deck && !s.us) { // the signal lamp, on the front of the bridge: use reported (P 173, 177), flashes invented
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([s.island * (s.deck[1] / 2 + 1.5), s.deck[2] + 14.5, -s.deck[0] * (s.island < 0 ? .02 : .2) - 5], 3));
-    const m = new THREE.Points(q, inAir(new THREE.PointsMaterial({ color: '#fff3d0', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false }), true)); m.frustumCulled = false; lamps.push(m); g.add(m);
+    const m = new THREE.Points(q, inAir(new THREE.PointsMaterial({ color: '#fff3d0', size: 6, map: round(), sizeAttenuation: false, transparent: true, depthWrite: false }), true)); m.frustumCulled = false; lamps.push(m); g.add(m);
   }
+  if (s.parked) deckload(s, g);
   scene.add(g); shipMesh.set(s, g);
 }
 
 function plane(type) {
-  const { len: L, span: W } = TYPES[type], r = L * .07, body = { zero: '#b9bfba', val: '#a9aa98', kate: '#3f5a43', jake: '#48604a', dave: '#8f988f' }[type];
+  const us = type === 'sbd', { len: L, span: W } = us ? SBD : TYPES[type], r = L * .07, body = { zero: '#b9bfba', val: '#a9aa98', kate: '#3f5a43', jake: '#48604a', dave: '#8f988f', sbd: '#5f7689' }[type];
   const parts = [paint(new THREE.CylinderGeometry(r * .35, r, L * .7, 10).rotateX(Math.PI / 2).translate(0, 0, L * .15), body),
     paint(new THREE.CylinderGeometry(r, r * 1.05, L * .3, 10).rotateX(Math.PI / 2).translate(0, 0, -L * .33), '#2c3033')];
   const chord = L * .22, wing = new THREE.Shape(); // tapered wing seen from above
@@ -248,17 +259,44 @@ function plane(type) {
   parts.push(paint(new THREE.ExtrudeGeometry(wing, { depth: .18, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, -r * .4, -L * .13), body));
   parts.push(box(W * .36, .12, L * .11, 0, r * .3, L * .44, body), box(.14, L * .15, L * .13, 0, L * .08, L * .43, body));
   parts.push(box(r * .9, r * .8, L * (type === 'zero' ? .2 : .36), 0, r * .9, -L * .02, '#26343d'));
-  for (const x of [-.37, .37]) parts.push(disc(chord * .3, x * W, -r * .4 + .03, -L * .13, RED), paint(new THREE.CircleGeometry(chord * .3, 20).rotateX(Math.PI / 2).translate(x * W, -r * .4 - .22, -L * .13), RED));
+  if (us) for (const x of [-.36, .36]) { // white star on a blue disc
+    const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = chord * (i % 2 ? .13 : .33), a = i * Math.PI / 5; star[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); }
+    parts.push(disc(chord * .34, x * W, -r * .4 + .03, -L * .13, '#1f3a63'), paint(new THREE.ShapeGeometry(star).rotateX(-Math.PI / 2).translate(x * W, -r * .4 + .06, -L * .13), '#eef1f2')); }
+  else for (const x of [-.37, .37]) parts.push(disc(chord * .3, x * W, -r * .4 + .03, -L * .13, RED), paint(new THREE.CircleGeometry(chord * .3, 20).rotateX(Math.PI / 2).translate(x * W, -r * .4 - .22, -L * .13), RED));
   if (type === 'jake') for (const x of [-1.6, 1.6]) parts.push(box(.7, .8, L * .72, x, -2, -L * .1, DARK), box(.15, 1.6, 1.2, x, -1, -L * .1, DARK));
   else if (type === 'dave') parts.push(box(1, .9, L * .85, 0, -2, -L * .1, DARK), box(.2, 1.6, 1.4, 0, -1, -L * .1, DARK), box(W * .9, .15, chord * .8, 0, 1.6, -L * .16, body));
   else if (type === 'val') for (const x of [-1.8, 1.8]) parts.push(box(.35, 1.3, .9, x, -1, -L * .15, DARK));
   if (type === 'kate') parts.push(paint(new THREE.CylinderGeometry(.24, .24, 2.8, 8).rotateX(Math.PI / 2).translate(0, -r - .3, -L * .1), DARK));
   return mergeGeometries(parts);
 }
+// Dive bombers waiting on Enterprise and Hornet: that they waited on deck is documented (Bates); how many and in what order is estimated.
+function deckload(s, g) {
+  const m = new THREE.InstancedMesh(plane('sbd'), solid, s.parked), M = new THREE.Matrix4(); m.frustumCulled = false;
+  for (let i = 0; i < s.parked; i++) m.setMatrixAt(i, M.makeTranslation([0, -8, 8][i % 3], s.deck[2] + 1.6, s.deck[0] / 2 - 8 - (i / 3 | 0) * SBD.row - (i % 3 ? 5 : 0)));
+  g.add(m);
+}
 const fleetOf = {};
 for (const type of Object.keys(TYPES)) {
   const list = planes.filter(p => p.type === type), m = new THREE.InstancedMesh(plane(type), solid, list.length);
   m.frustumCulled = false; scene.add(m); fleetOf[type] = { list, m };
+}
+
+// The officer with the red lantern, on Akagi's deck ahead of Shirane's fighter. The lantern and the circle are reported (P 178);
+// where the officer stood is estimated.
+const LANTERN = [at(4, 25, 44), at(4, 26, 3)], officer = new THREE.Group(), glow = [];
+{ const a = find('akagi'), z = -(find('akagi-f-0').spot + 13); officer.position.set(-9.5, a.deck[2] + .1, z);
+  officer.add(new THREE.Mesh(mergeGeometries([box(.5, .85, .35, 0, .43, 0, '#d9dcd8'), box(.6, .65, .4, 0, 1.15, 0, '#e8eae6'), box(.28, .3, .28, 0, 1.65, 0, '#b98d6d'), box(.32, .1, .34, 0, 1.83, 0, '#e8eae6')]), solid));
+  for (const [size, opacity] of [[.8, 1], [3.6, .4]]) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+    const m = new THREE.Points(q, inAir(new THREE.PointsMaterial({ color: '#ff3020', size, map: round(), transparent: true, opacity, depthWrite: false }), true)); m.frustumCulled = false; glow.push(m); officer.add(m); }
+  shipMesh.get(a).add(officer); }
+function round() { const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot(i % n - 15.5, (i / n | 0) - 15.5) / 16; d.set([255, 255, 255, 255 * clamp((1 - r) * 2.2, 0, 1)], i * 4); } const t = new THREE.DataTexture(d, n, n); t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
+
+// Lamps. Around 4:00 the other three carriers report to Akagi in turn, and she answers; before 4:26 she orders the launch,
+// and each acknowledges (P 173, 177). Which carrier signals in which minute, and the flashes, are invented.
+function lampOn(i, t) { // i: 0 Akagi, 1 Kaga, 2 Hiryu, 3 Soryu
+  const n = Math.floor(t / 16), s = t - n * 16, flash = (() => { const x = Math.sin(Math.floor(t / .22) * 173.7 + i * 311.7) * 43758.5; return x - Math.floor(x) < .55; })();
+  if (t >= at(4, 25, 32) && t < at(4, 26, 4)) return i === 0 ? flash && t < at(4, 25, 56) : flash && t > at(4, 25, 54) + i * 2 && t < at(4, 25, 56) + i * 2;
+  if (t > at(4, 25) || n % 5 === 4) return false; const who = 1 + n % 5 % 3; return flash && (i === who ? s < 9 : i === 0 && s > 10.5 && s < 12.5);
 }
 
 const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
@@ -279,8 +317,8 @@ export function update(t, camera, dist, sec, chart = 1) { // chart: strength of 
   sun.target.updateMatrixWorld();
   const near = dist < 90000;
   for (const [s, g] of shipMesh) { g.visible = near; if (near) { pose(s, t, P); g.position.set(P.x, 0, P.z); g.rotation.y = -P.heading; } }
-  lamps.forEach((m, i) => { const k = Math.floor(t / .22), word = Math.floor(k / 64), r = n => { const x = Math.sin(n * 127.1 + i * 311.7) * 43758.5; return x - Math.floor(x); };
-    m.visible = near && t < at(4, 26) && r(word) < .7 && r(k * 1.37) < .55; });
+  lamps.forEach((m, i) => { m.visible = near && lampOn(i, t); });
+  { const a = (t - LANTERN[0]) / 1.5 * 2 * Math.PI, on = t > LANTERN[0] && t < LANTERN[1]; officer.visible = near && dist < 3000 && t > at(4, 20) && t < at(4, 33); for (const m of glow) { m.visible = on; m.position.set(Math.sin(a) * .95, 1.5 + Math.cos(a) * .95, .3); } }
   for (const l of deckLights) { l.visible = near && t > l.userData.on && t < l.userData.off; }
   for (const { list, m } of Object.values(fleetOf)) { m.visible = near; if (!near) continue;
     list.forEach((p, i) => { pose(p, t, P); E.set(P.pitch, -P.heading, -P.bank); M.compose(V.set(P.x, P.y + 1.6, P.z), Q.setFromEuler(E), ONE); m.setMatrixAt(i, M); });

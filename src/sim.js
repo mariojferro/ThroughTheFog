@@ -2,7 +2,7 @@
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
 import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
-  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, US_FLIGHTS, FLEET_AT_430, START, END, at } from './data.js';
+  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, US_FLIGHTS, US_FORCES, FLEET_AT_430, START, END, at } from './data.js';
 
 const D = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v));
@@ -46,7 +46,20 @@ for (const s of SHIPS) {
 INVENTED_DESTROYERS.forEach(([e, n], i) => ships.push({ id: `destroyer-${i + 1}`, name: `Destroyer ${i + 1}`, type: 'destroyer',
   kind: 'ship', len: 118, beam: 11, e, n, invented: true }));
 const shipById = Object.fromEntries(ships.map(s => [s.id, s]));
-const shipEN = (s, t) => { const f = fleet(t); return [s.e + f[0], s.n + f[1]]; };
+const shipEN = (s, t) => { if (s.us) { const d = usMoved(t); return [s.e + d[0], s.n + d[1]]; } const f = fleet(t); return [s.e + f[0], s.n + f[1]]; };
+
+// The American carriers and their escorts, moving on their own course.
+const US = PLACES.find(p => p.id === 'us'), usC = US.course * D;
+export const usMoved = t => [sin(usC) * US.knots * KNOT * (t - at(4, 30)), cos(usC) * US.knots * KNOT * (t - at(4, 30))];
+export const usShips = [];
+for (const F of US_FORCES) {
+  const e0 = US.nm * NM * sin(US.bearing * D), n0 = US.nm * NM * cos(US.bearing * D) + F.n;
+  const put = (s, ahead, right) => usShips.push({ kind: 'ship', us: true, ...s, e: e0 + ahead * sin(usC) + right * cos(usC), n: n0 + ahead * cos(usC) - right * sin(usC) });
+  for (const s of F.ships) put(s, s.ahead, s.right);
+  const ring = (names, r, turn, s) => names.forEach((name, i) => { const a = (i + turn) / names.length * TAU; put({ id: 'us-' + name.toLowerCase().replace(' ', '-'), name, invented: true, ...s, ...(name === 'Atlanta' ? { type: 'light cruiser', len: 165, beam: 16 } : {}) }, r * cos(a), r * sin(a)); });
+  ring(F.cruisers, F.rings[0], .5, { type: 'heavy cruiser', len: 180, beam: 19 }); ring(F.destroyers, F.rings[1], 0, { type: 'destroyer', len: 106, beam: 11 });
+}
+for (const s of usShips) shipById[s.id] = s;
 
 // Latitude and longitude to metres from the fleet. A flat map: east-west distance is measured at the middle latitude.
 export function spot([la, lo]) {
@@ -79,6 +92,7 @@ const OUT = STRIKE_BEARING * D;
 const JOIN = 270;                        // seconds to close up after reaching the circle: invented
 
 export const planes = [], units = [];
+export const SBD = { name: 'Dauntless dive bomber', len: 10.1, span: 12.7, row: 10.5 };
 // Place in a wedge, metres behind and right of the leader. Spacing is invented. Hiryu's bombers
 // flew in pairs (reported, P 626), the others in threes.
 const slotIn = (i, size) => {
@@ -246,10 +260,10 @@ export const airborne = (p, t) => t >= p.launch + p.roll;
 // Position plus the way it points. `out` is reused each frame.
 export function pose(o, t, out = {}) {
   if (o.kind === 'ship') {
-    const [e, n] = shipEN(o, t); out.x = e; out.y = 0; out.z = -n; out.heading = course(t); out.pitch = out.bank = 0; return out;
+    const [e, n] = shipEN(o, t); out.x = e; out.y = 0; out.z = -n; out.heading = o.us ? usC : course(t); out.pitch = out.bank = 0; return out;
   }
   if (o.kind === 'unit') return pose(o.planes.find(p => airborne(p, t)) ?? o.planes[0], t, out);
-  if (o.kind === 'place') { const go = o.flight ? max(0, t - o.t) * o.v : 0, h = (o.course ?? 0) * D; out.x = o.e + sin(h) * go; out.y = 0; out.z = -(o.n + cos(h) * go); out.pitch = out.bank = 0; out.heading = h; return out; }
+  if (o.kind === 'place') { const go = o.flight ? max(0, t - o.t) * o.v : (o.knots ?? 0) * KNOT * (t - at(4, 30)), h = (o.course ?? 0) * D; out.x = o.e + sin(h) * go; out.y = 0; out.z = -(o.n + cos(h) * go); out.pitch = out.bank = 0; out.heading = h; return out; }
   const b = planeEN(o, t); out.x = b[0]; out.y = b[1 + 1]; out.z = -b[1];
   out.pitch = out.bank = 0; out.heading = course(t) + (o.aim ?? 0);
   if (!airborne(o, t)) return out;
@@ -273,3 +287,15 @@ export function sunHeight(t) {
 }
 export const find = id => shipById[id] ?? planes.find(p => p.id === id) ?? units.find(u => u.id === id) ?? places.find(p => p.id === id);
 for (const p of places) p.kind2 = p.kind, p.kind = 'place';
+
+// Where to look for a subject: 'fleet', 'groups' (the fleet, with room for the planes circling south of it), a ship, a plane,
+// 'x*' (a whole squadron: its middle, and its leader's heading), or a fixed point on the map. In world axes; heading in degrees.
+const A = {};
+export function aim(look, t, out = {}) {
+  out.heading = 0;
+  if (Array.isArray(look)) { out.x = look[0]; out.y = 0; out.z = -look[1]; return out; }
+  if (look === 'fleet' || look === 'groups') { const f = fleet(t); out.x = f[0] + 1000; out.y = 0; out.z = -f[1] - 5000 + (look === 'groups' ? 3800 : 0); return out; }
+  if (look.endsWith('*')) { const u = find(look.slice(0, -1)), n = u.planes.length; out.x = out.y = out.z = 0;
+    for (const p of u.planes) { pose(p, t, A); out.x += A.x / n; out.y += A.y / n; out.z += A.z / n; } pose(u.planes[0], t, A); out.heading = A.heading / D; return out; }
+  const o = find(look); pose(o, t, A); out.x = A.x; out.y = A.y + (o.deck ? 12 : o.kind === 'ship' ? 6 : 1.5); out.z = A.z; out.heading = A.heading / D; return out;
+}

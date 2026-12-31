@@ -1,6 +1,6 @@
 # Script, omniscient: chapter 1, dawn
 
-December 31, 2026. Written by Claude to the plan in `project-summary.md` ("The script plan"). **Approved by Mario on December 31, 2026, with fixes to 2.2, 2.3, 8.6, 8.7 and 15.1, which are made here.** Built the same day: the subtitles use it word for word, and it replaces `narration-dawn.md`.
+December 31, 2026. Written by Claude to the plan in `project-summary.md` ("The script plan"). **Approved by Mario on December 31, 2026, with fixes to 2.2, 2.3, 8.6, 8.7 and 15.1, which are made here.** Built the same day: the subtitles use it word for word, and it replaces `narration-dawn.md`. **Changed again the same day after Mario watched it** (see "Changes after watching"); Mario hasn't reviewed those new words yet.
 
 How to read it:
 
@@ -9,7 +9,7 @@ How to read it:
 - The basis is given under each part, with the same source letters and ratings as `timeline-dawn.md`. Page numbers for [P] are PDF pages. For [P]'s chapters 1 to 3 we only know the chapter, not the page.
 - Lines kept word for word from the approved script are marked *(kept)*.
 
-Length, by the build's present subtitle formula and counting words only: the core is 69 lines, 896 words, about 10.0 minutes. As built, with silences and camera moves, the short version runs 14.2 minutes and the full one 20.3. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 29 lines, 513 words, about 5.5 minutes.
+Length: 74 core lines and 28 extras. As built, with silences and camera moves, the short version runs 15.8 minutes and the full one 23.4. That is well over the first target of 8 to 10 minutes; Mario chose to keep the first cut's length, about 14 and 20, on December 31, 2026. The camera flights that replaced the cuts add most of the rest.
 
 ## 1. Four in the morning
 *4:00. Close beside Akagi, in moonlight.*
@@ -18,7 +18,7 @@ Length, by the build's present subtitle formula and counting words only: the cor
 >
 > **1.2 C** Aboard the Japanese aircraft carrier Akagi, a trumpet calls every man to his station.
 >
-> **1.3 C** She is the flagship. Admiral Nagumo, who commands this force, is aboard.
+> **1.3 C** She is the flagship of Kido Butai, Japan's carrier strike force. Its commander, Admiral Nagumo, is aboard.
 >
 > **1.4 C** It is still almost dark. From her deck, the other three carriers are only outlines, signaling by lamp.
 >
@@ -31,7 +31,7 @@ Documented: the order to stations, the two sightings and the doubt about them (N
 ## 2. Why they are here
 *Rising from Akagi until the whole ocean is a chart.*
 
-> **2.1 C** They are nearly three hundred miles from Midway, a small American base in the middle of the Pacific. *(kept)*
+> **2.1 C** Kido Butai is nearly three hundred miles from Midway, a small American base in the middle of the Pacific.
 >
 > **2.2 C** Six months ago, these carriers attacked Pearl Harbor. Since then they have fought as far away as Australia.
 >
@@ -77,7 +77,7 @@ As in the approved script: the distances are inferred from [B]; the troops repor
 >
 > **4.4 C** He has about two hundred and fifty aircraft for both.
 >
-> **4.5 C** So this morning, half will go to Midway. Half stay behind, held for ships. That was Yamamoto's order.
+> **4.5 C** So this morning, half will go to Midway. Half stay behind, ready to attack the American carriers if they appear. That was Yamamoto's order.
 >
 > **4.6 C** And his own staff doubt that one strike on Midway will be enough.
 >
@@ -102,35 +102,37 @@ Reported: the order to hold back at least half, given by word of mouth at the Ma
 >
 > **5.6 C** American codebreakers have been reading Japanese navy messages. They have known the target for two weeks.
 >
-> **5.7 C** The submarines sent to watch for the carriers got into place too late. The carriers had already passed.
+> **5.7 C** Japan sent submarines to spot the carriers on their way out from Hawaii. They got into place too late. The carriers had already passed.
 >
-> **5.8 E** The admiral in charge of the submarines knew they were late. He did not pass it on.
+> **5.8 E** The admiral in charge of the submarines knew this, and did not report it. So Nagumo has no idea that nobody was watching.
 >
-> **5.9 E** A flying boat was to have looked into Pearl Harbor, to see whether the carriers were still there. That flight was cancelled.
+> **5.9 E** There was a second plan: a flying boat would look into Pearl Harbor, to see whether the carriers were still there. That flight was cancelled.
 >
-> **5.10 E** And two days ago, a submarine off Midway reported the island busy day and night. The report reached Yamamoto's flagship. Nothing changed.
+> **5.10 E** And there was a warning. Two days ago, a submarine watching Midway reported search planes out all day and work going on all night. Yamamoto's flagship received it. The plan did not change.
 
 Documented: both beliefs, in his own report (N); the American position (B). Reported: the code and the date, about May 20 (P 139); the late submarines and the admiral, Komatsu (P 144 to 146); the cancelled flight (P 146 to 147); the report from I-168 (P 147, 149). Caution: [P] argues Nagumo probably had more warning than he later claimed (147 to 150). The lines say only what he wrote that he believed.
 
 ## 6. The other side
-*Across the map to Midway, then to the American carriers. Symbols only for now.*
+*Across the map to Midway, then to the American carriers, and down beside Enterprise.*
 
 > **6.1 C** Midway is already awake.
 >
-> **6.2 C** At a quarter past four, twenty-two flying boats leave the island to search the ocean. They are looking for this fleet.
+> **6.2 C** At a quarter past four, twenty-two flying boats leave the island to search the ocean. They are looking for Kido Butai.
 >
-> **6.3 C** Northeast of the island, the three carriers wait. Two of them have their attack planes on deck, ready for the moment the Japanese are found.
+> **6.3 C** Northeast of the island, the three American carriers are waiting: Enterprise, Hornet and Yorktown.
 >
-> **6.4 E** They are Enterprise, Hornet and Yorktown. Yorktown sends ten planes of her own to search to the north.
+> **6.4 E** Yorktown sends ten planes of her own to search to the north.
 >
-> **6.5 E** Their orders are to hit hard and not be sunk. The carriers matter more than the island.
+> **6.5 C** Enterprise and Hornet have their attack planes on deck, ready for the moment the Japanese are found.
+>
+> **6.6 E** Their orders are to hit hard and not be sunk. The carriers matter more than the island.
 
 Documented: the flying boats at about 4:15, twenty-two of them (B, P 186, S). Reported: *Enterprise* and *Hornet* waiting with strikes on deck, *Yorktown*'s ten (P 186 to 187; the time is 4:20 or 4:31 depending on the source), Nimitz's orders (P 143 to 144). In real time, 6.2 should fall at 4:15.
 
 ## 7. The fleet
 *4:20. Down through the cloud to the formation.*
 
-> **7.1 C** Twenty ships. Four carriers in a loose square, five miles apart, and sixteen escorts spread around them. *(kept)*
+> **7.1 C** Back to the Japanese side. Kido Butai is twenty ships: four carriers in a loose square, five miles apart, and sixteen escorts spread around them.
 >
 > **7.2 C** Broken cloud covers most of the sky. It hides them. *(kept)*
 >
@@ -143,7 +145,7 @@ As approved. Added: no radar (P 189 to 190), reported.
 ## 8. The deck
 *4:25. Akagi's flight deck, then close beside a fighter.*
 
-> **8.1 C** On each carrier, about thirty aircraft are waiting, their engines already warm. *(kept)*
+> **8.1 C** It is almost 4:25. On each carrier, about thirty aircraft are waiting, their engines already warm.
 >
 > **8.2 C** Fighters at the front. Bombers behind them, because a loaded bomber needs more deck to get into the air.
 >
@@ -165,11 +167,13 @@ As approved. Added: no radar (P 189 to 190), reported.
 >
 > **8.11 E** On the bridge, Nagumo's air officer, Genda, has come up from his sickbed. Nagumo looks to him. Genda nods.
 >
-> **8.12 C** Akagi signals by lamp. On deck, an officer swings a red lantern in a circle. *(kept)*
+> **8.12 C** It is 4:26. Akagi's lamp gives the order to launch.
+>
+> **8.13 C** On her deck, an officer swings a red lantern in a circle.
 
 *Silence. Shirane's Zero rolls and lifts off.*
 
-> **8.13 C** Lieutenant Shirane is first. *(kept)*
+> **8.14 C** Lieutenant Shirane is first. *(kept)*
 
 Reported: nearly two hours (P 178); hangars, elevators and handlers (P 168, 170); warm-up only on deck, at least fifteen minutes (P 173 to 174); Fuchida and Genda (P 175, 178; we haven't seen what these scenes rest on). That Fuchida led the first wave at Pearl Harbor, and was recovering from appendicitis surgery, is also in W. Inferred: the reason for the order on deck (P 180). 8.5 points ahead to the rearming at 7:15 and the launch that never comes; the wording must be checked against chapter 3 once it is researched.
 
@@ -215,7 +219,7 @@ As approved.
 ## 12. The search
 *4:35. Chikuma's catapult.*
 
-> **12.1 C** While the strike gathers, seven search planes are leaving one by one, to look for American ships. *(kept)*
+> **12.1 C** It is 4:34. While the strike gathers, seven search planes are leaving one by one, to look for American ships.
 >
 > **12.2 C** Seven planes, for an area of ocean larger than California.
 >
@@ -223,7 +227,7 @@ As approved.
 >
 > **12.4 E** The Americans have thirty-two search planes in the air this morning.
 >
-> **12.5 C** This one is from the cruiser Chikuma. At about half past six, its route should take it close to the American carriers.
+> **12.5 C** At 4:35, this one leaves the cruiser Chikuma. At about half past six, its route should take it close to the American carriers.
 >
 > **12.6 C** Its crew will not see them. *(kept)*
 >
@@ -232,28 +236,32 @@ As approved.
 As approved, plus: the area, more than 176,000 square miles (P 155 to 156), against California's 163,700; thirty-two is the 22 flying boats and *Yorktown*'s 10 (inferred from the counts above).
 
 ## 13. Gathering, and the turn
-*4:39 to 4:45, at about 10 times speed. From above, then down to Tomonaga's squadron.*
+*4:39 to 4:45, at about 6 times speed. From above, then down to Soryu's bombers as they close up.*
 
 > **13.1 C** The strike gathers in four wide circles, one beside each carrier. *(kept)*
 >
 > **13.2 E** Akagi's and Kaga's planes circle to the right. Hiryu's and Soryu's circle to the left, on the other side of the fleet. *(kept)*
 >
-> **13.3 C** This is six minutes, passing in half of one. *(kept; story pace only)*
+> **13.3 C** The few planes flying apart from them are not lost. They are the patrol, staying behind to guard the fleet.
 >
-> **13.4 C** At a quarter to five they turn southeast, all together. *(kept)*
+> **13.4 C** These are six minutes, passing in less than one. *(story pace only)*
 >
-> **13.5 E** Tomonaga leads, with the seventeen other bombers from Hiryu around him. *(kept)*
+> **13.5 C** Closer in, the planes that took off last are catching up with their leader.
 >
-> **13.6 C** Midway is more than an hour and a half away.
+> **13.6 C** At a quarter to five they turn southeast, all together. *(kept)*
+>
+> **13.7 E** Tomonaga leads, with the seventeen other bombers from Hiryu around him. *(kept)*
+>
+> **13.8 C** Midway is more than an hour and a half away.
 
 As approved.
 
 ## 14. What stays behind
 *4:50. The fleet, with the strike shrinking ahead of it.*
 
-> **14.1 C** Behind them, below deck, the other half is being made ready.
+> **14.1 C** It is ten to five. Below deck on all four carriers, the other half of Kido Butai's aircraft are being made ready.
 >
-> **14.2 C** On Akagi and Kaga, torpedoes are going onto the bombers that stayed. They are for ships.
+> **14.2 C** On Akagi and Kaga, torpedoes are going onto the bombers that stayed. They are for attacking ships.
 >
 > **14.3 C** If Midway needs a second strike, these are the only planes Nagumo has to send.
 >
@@ -264,15 +272,15 @@ Reported: torpedoes being fitted after the strike left, the reserve below at all
 ## 15. Who finds whom
 *4:55. The map: Midway, both fleets, the search planes of both sides.*
 
-> **15.1 C** By now the American flying boats are forty minutes out from Midway, spreading out over the ocean.
+> **15.1 C** Five to five. The American flying boats are forty minutes out from Midway, spreading out over the ocean.
 >
-> **15.2 C** Both sides are searching. Neither has found the other.
+> **15.2 C** Fifteen heavy bombers, B-17s, have left Midway too. They are going after the troop convoy, but can be turned north the moment the carriers are found.
 >
-> **15.3 C** The Americans will be first, half an hour from now.
+> **15.3 C** Both sides are searching. Neither has found the other.
 >
-> **15.4 E** Fifteen heavy bombers have left Midway too, bound for the troop convoy. They can be turned north the moment the carriers are found.
+> **15.4 C** The Americans will be first, half an hour from now.
 
-Documented: the flying boats (B, P, S). The sources disagree on where they searched: all around the island (P 186), or a half circle from 200 to 020 degrees, roughly the western side, as planned (B). The line takes neither side. Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.3 waits on chapter 2.
+Documented: the flying boats (B, P, S). The sources disagree on where they searched: all around the island (P 186), or a half circle from 200 to 020 degrees, roughly the western side, as planned (B). The line takes neither side. Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.4 waits on chapter 2.
 
 ## 16. Tone
 *5:00. Tone's catapult, at sunrise.*
@@ -281,7 +289,7 @@ Documented: the flying boats (B, P, S). The sources disagree on where they searc
 >
 > **16.2 C** One search plane should have left half an hour ago. It is still here, on the cruiser Tone. *(kept)*
 >
-> **16.3 C** Why, no one has ever settled. *(kept)*
+> **16.3 C** Why? No one has ever settled it.
 >
 > **16.4 E** Trouble with the engine or the catapult, perhaps. Or an order that was never given. As far as the record shows, no one tells Nagumo.
 
@@ -291,9 +299,22 @@ Documented: the flying boats (B, P, S). The sources disagree on where they searc
 >
 > **16.6 C** In two and a half hours it will send its first report. *(kept)*
 >
-> **16.7 C** Until then, no one in this fleet knows they are there. *(kept)*
+> **16.7 C** Until then, no one in Kido Butai knows they are there.
 
 As approved. Added: the possible causes, and that Nagumo apparently wasn't told (P 184 to 185).
+
+## Changes after watching
+
+December 31, 2026, from Mario's notes on the built chapter:
+
+- **Kido Butai** is introduced in 1.3 and used from then on. The name means "mobile force"; it is what the Japanese called the carrier force (P).
+- **The time** is said when the story moves from background to events: 8.1, 8.12, 12.1, 12.5, 14.1, 15.1.
+- **Reworded because they read badly:** 4.5 and 14.2 (planes "held for ships"), 5.7 to 5.10 (what warnings Nagumo missed, and why), 14.1 (below deck on what), 16.3.
+- **7.1** says the story is back with the Japanese.
+- **6.3 to 6.6:** the carriers are named first, then seen close up.
+- **8.12 and 8.13** split the lamp from the lantern, so each can be shown.
+- **13.3** says what the planes outside the circles are. **13.5** goes with a close view of one group forming up.
+- **15.2** (the B-17s) moved up and became a core line, because the map shows them.
 
 ## What changed from the approved script
 
