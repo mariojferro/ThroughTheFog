@@ -1,5 +1,6 @@
 // Checks the movement against the timeline: launch times, counts, speeds, no jumps.
 import { planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
+import { WEATHER, cloudNoise } from '../src/weather.js';
 import { at, DEPART, START, END } from '../src/data.js';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) bad++; };
 const strike = planes.filter(p => !p.path && !p.unit.patrol), patrol = planes.filter(p => p.unit?.patrol);
@@ -28,4 +29,7 @@ ok(j < 2, `no jump when the strike departs (${j.toFixed(2)} m)`);
 const f = fleet(at(5, 0)), T = planeEN(planes.find(p => p.id === 'hiryu-b-0'), at(5, 0));
 console.log(`      at 5:00 the fleet has moved ${(Math.hypot(...f) / 1852).toFixed(1)} nm; Tomonaga is ${(Math.hypot(T[0] - f[0], T[1] - f[1]) / 1852).toFixed(1)} nm away at ${T[2].toFixed(0)} m`);
 const spots = planes.filter(p => p.spot != null); ok(spots.every(p => p.spot < p.deckLen / 2 - 80), `every plane has 80 m or more ahead; Tomonaga has ${(108.5 - planes.find(p => p.id === 'hiryu-b-0').spot).toFixed(0)} m (book: 135)`);
+const { N, d } = cloudNoise(); let c = 0; for (let i = 0; i < N * N; i++) if (d[i * 4] / 255 > 1 - WEATHER.cover) c++;
+ok(Math.abs(c / N / N - .8) < .02, `cloud covers ${(c / N / N * 100).toFixed(0)}% of the sky over the fleet (reported: eight-tenths)`);
+ok(WEATHER.base[1] + WEATHER.thick < 2000, 'the lowest fighter patrol, at 2,000 m, is above the cloud tops');
 process.exit(bad ? 1 : 0);

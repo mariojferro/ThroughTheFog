@@ -184,6 +184,7 @@ Only the 4:30 position is documented (B). The rest is inferred by running the lo
 - **Cloud:** eight-tenths cover, base 500 to 1,000 meters, visibility 40 km (N, carrier air reports). [P] agrees on broken cloud, more cloud than sky, with bases of 300 to 900 meters in one place (159) and 600 to 1,500 in another (173). The strike would have climbed through or around it.
 - **Front:** the fleet was just behind a cold front, with clearer weather to the south and worse behind it (P 159, 173).
 - **Sea:** sources conflict: calm (B), choppy (S), "somewhat rough" (P 173).
+- **As shown in the 3D version (December 31, 2026):** eight-tenths cloud, bases at 500 to 900 meters, thinning to 15% over Midway ([N] reports one to two tenths there). Tops at up to 1,700 meters are invented, chosen so that the 2,000-meter patrol is above them, as inferred earlier. The sea follows [P]'s "somewhat rough" as leftover swell from the storm to the northwest, with no whitecaps because the wind was only 4 knots; that reading is inferred. The moon is 63% lit, 44° to 48° high, bearing 155° at 4:00 and 175° at 5:00 (calculated).
 - **Wind at launch:** from 160° at 4 knots (P 177), which fits [B]'s southeast or south-southeast.
 
 ## How the launch worked

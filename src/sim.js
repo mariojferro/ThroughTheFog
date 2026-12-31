@@ -105,7 +105,7 @@ const circle = (p, h, r = p.radius) => [p.centre[0] - p.dir * r * cos(h), p.cent
 // The leader's heading round the circle is set so that it points at Midway at exactly 4:45.
 const leadHeading = (p, t) => OUT + p.dir * OMEGA * (t - DEPART);
 
-const cruiseUp = p => p.unit.patrol ? p.unit.patrol.up : p.unit.type === 'zero' ? 520 : 380;
+const cruiseUp = p => p.unit.patrol ? p.unit.patrol.up : p.unit.type === 'zero' ? 460 : 380;
 const CLIMB = p => p.unit.patrol ? 9 : 4.5;
 const height = (p, tau) => { // tau: seconds since leaving the bow
   const H = cruiseUp(p), up = CLIMB(p) * max(0, tau - 4) * ease(tau / 14);

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ships, planes, pose, sunHeight, SUN_BEARING, TYPES } from './sim.js';
+import { WEATHER, TILE, cloudNoise, moonAt } from './weather.js';
 import { LAUNCHES, LAUNCH_SPAN, at } from './data.js';
 
 export const scene = new THREE.Scene();
@@ -11,9 +12,9 @@ const sunDir = new THREE.Vector3();
 // Colours by sun height. The night end is brighter than the real thing, so ships can be seen.
 const LOOK = [
   { h: -12, zenith: C('#0c1a30'), away: C('#1b2d48'), glow: C('#2a3d5a'), sea: C('#0d2036'), light: .55, sun: .25, tint: C('#8fa9cf') },
-  { h: -6.3, zenith: C('#1c375c'), away: C('#3d5674'), glow: C('#b4735c'), sea: C('#16354f'), light: 1.0, sun: .8, tint: C('#dcb39d') },
-  { h: -2.5, zenith: C('#38618f'), away: C('#7a92aa'), glow: C('#ec9a63'), sea: C('#20506f'), light: 1.5, sun: 1.6, tint: C('#ffc59a') },
-  { h: 1, zenith: C('#5587b5'), away: C('#a3b6c4'), glow: C('#fcc27f'), sea: C('#2a6384'), light: 1.9, sun: 2.6, tint: C('#ffd9ab') },
+  { h: -6.3, zenith: C('#1c375c'), away: C('#3d5674'), glow: C('#86666c'), sea: C('#16354f'), light: 1.0, sun: .8, tint: C('#dcb39d') },
+  { h: -2.5, zenith: C('#38618f'), away: C('#7a92aa'), glow: C('#cf8e6c'), sea: C('#20506f'), light: 1.5, sun: 1.6, tint: C('#ffc59a') },
+  { h: 1, zenith: C('#5587b5'), away: C('#a3b6c4'), glow: C('#f0bd8a'), sea: C('#2a6384'), light: 1.9, sun: 2.6, tint: C('#ffd9ab') },
 ];
 const now = { zenith: C(0), away: C(0), glow: C(0), sea: C(0), tint: C(0), light: 1, sun: 1 };
 function look(h) {
@@ -23,48 +24,136 @@ function look(h) {
   now.light = lerp(a.light, b.light, k); now.sun = lerp(a.sun, b.sun, k);
 }
 
+const noise = cloudNoise(), noiseTex = new THREE.DataTexture(noise.d, noise.N, noise.N);
+Object.assign(noiseTex, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, needsUpdate: true });
+const cloudRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+const f1 = n => n.toFixed(4), moonDir = new THREE.Vector3(), swellTo = (WEATHER.swellFrom + 180) * Math.PI / 180;
+
 const U = { zenith: { value: now.zenith }, away: { value: now.away }, glow: { value: now.glow }, sea: { value: now.sea },
-  sun: { value: sunDir }, cam: { value: new THREE.Vector3() }, map: { value: 0 }, lines: { value: 1 }, time: { value: 0 }, disc: { value: 0 } };
+  sun: { value: sunDir }, moon: { value: moonDir }, night: { value: 1 }, under: { value: 0 }, cam: { value: new THREE.Vector3() },
+  flatMap: { value: 0 }, lines: { value: 1 }, time: { value: 0 }, disc: { value: 0 }, noiseTex: { value: noiseTex }, cloudTex: { value: cloudRT.texture },
+  drift: { value: new THREE.Vector2() }, clearD: { value: 100 }, screen: { value: new THREE.Vector2(1, 1) },
+  camRot: { value: new THREE.Matrix3() }, lens: { value: new THREE.Vector4() } };
+
 const SKY = `uniform vec3 zenith,away,glow,sun; uniform float disc;
 vec3 sky(vec3 d){ float up=max(d.y,0.); vec2 s=normalize(sun.xz), v=normalize(d.xz+1e-5);
-  float toward=pow(max(dot(s,v)*.5+.5,0.),3.);
+  float toward=pow(max(dot(s,v)*.5+.5,0.),6.);
   vec3 hor=mix(away,glow,toward); vec3 c=mix(hor,zenith,1.-exp(-up*4.5));
   c+=glow*.35*toward*exp(-up*14.); return c; }`;
+
+// Clouds: a pattern of where cloud is, how high its base sits and how deep it goes.
+// Cloud is cleared between the camera and what it's looking at (clearD), so it never hides the subject.
+const CLOUD = `uniform sampler2D noiseTex; uniform vec2 drift; uniform float clearD,under,flatMap;
+float hazeAt(float d,float y){ return 1.-exp(-d/max(${f1(WEATHER.visibility / 3.912)},y*7.)); }
+float coverAt(vec2 p){ return mix(${f1(WEATHER.cover)},${f1(WEATHER.coverMidway)},smoothstep(8e4,4e5,dot(p,vec2(.719,.695)))); }
+vec2 cloudAt(vec2 p,float lod){ vec4 m=textureLod(noiseTex,(p-drift)/vec2(${f1(TILE[0])},${f1(TILE[1])}),lod);
+  return vec2(${f1(WEATHER.base[0])}+${f1(WEATHER.base[1] - WEATHER.base[0])}*m.b, ${f1(WEATHER.thick)}*pow(clamp((m.r-1.+coverAt(p))/.6,0.,1.),.6)); }
+float density(vec3 q,float t,out float v){ float lod=log2(max(1.,t*.0022/40.)); vec2 c=cloudAt(q.xz,lod); v=(q.y-c.x)/max(c.y,1.);
+  if(v<0.||v>1.) return 0.;
+  float b=textureLod(noiseTex,(q.xz-drift)/2600.+vec2(q.y*.00021,-q.y*.00017),max(0.,lod+2.)).g*.65+textureLod(noiseTex,(q.xz-drift)/610.+q.y*.0009,max(0.,lod+3.)).g*.35;
+  float s=smoothstep(0.,.1,v)*(1.-smoothstep(.35,1.,v));
+  return clamp(s*1.7-b*.95,0.,1.)*smoothstep(40.,160.,c.y)*smoothstep(clearD*.9,clearD*1.15+150.,t)*(1.-flatMap); }
+bool slab(vec3 o,vec3 d,out float a,out float b){ float lo=${f1(WEATHER.base[0])},hi=${f1(WEATHER.base[1] + WEATHER.thick)};
+  float dy=abs(d.y)<1e-5?1e-5:d.y; a=(lo-o.y)/dy; b=(hi-o.y)/dy; if(a>b){ float s=a; a=b; b=s; } a=max(a,0.); return b>a; }`;
 
 const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
   uniforms: U, side: THREE.BackSide, depthWrite: false, depthTest: false,
   vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }',
-  fragmentShader: `varying vec3 d; ${SKY} void main(){ vec3 n=normalize(d); vec3 c=sky(n);
-    c+=vec3(1.,.75,.45)*smoothstep(.99990,.99997,dot(n,normalize(sun)))*disc; gl_FragColor=vec4(c,1.);
+  fragmentShader: `varying vec3 d; uniform vec3 moon; uniform float night; ${SKY} void main(){ vec3 n=normalize(d); vec3 c=sky(n);
+    c+=vec3(1.,.75,.45)*smoothstep(.99990,.99997,dot(n,normalize(sun)))*disc;
+    vec3 m=normalize(moon), sx=normalize(sun-m*dot(sun,m)), sy=cross(m,sx); float R=.0048;
+    if(dot(n,m)>.99){ vec2 q=vec2(dot(n,sx),dot(n,sy))/R; float e=1.-smoothstep(.85,1.1,length(q));
+      float lit=smoothstep(-.12,.12,q.x+.26*sqrt(max(0.,1.-q.y*q.y)));
+      c+=vec3(.95,.93,.85)*(e*lit*(.35+.65*night)+night*.05*exp(-length(q)*.35)); }
+    gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }` }));
 dome.renderOrder = -20; dome.frustumCulled = false; scene.add(dome);
 
-// The sea: rings that follow the camera, finer close in.
+// The sea: rings that follow the camera, finer close in. Swell and chop are in the shading.
 const radii = [0, 30, 120, 500, 2e3, 8e3, 3e4, 1.2e5, 6e5, 3.5e6], SEG = 64, pos = [], idx = [];
 for (const r of radii) for (let i = 0; i <= SEG; i++) pos.push(r * Math.sin(i / SEG * 2 * Math.PI), 0, r * Math.cos(i / SEG * 2 * Math.PI));
 for (let j = 0; j < radii.length - 1; j++) for (let i = 0; i < SEG; i++) { const a = j * (SEG + 1) + i, b = a + SEG + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
 const seaGeo = new THREE.BufferGeometry(); seaGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); seaGeo.setIndex(idx);
+// Each wave: length in metres, height in metres, degrees off the swell's direction.
+const WAVES = [[140, 1.7, 0], [97, .9, 14], [63, .5, -22], [31, .26, 35], [17, .15, -48], [8.3, .07, 70], [4.1, .035, -95]];
+const waveCode = WAVES.map(([L, H, a]) => { const k = 2 * Math.PI / L, d = swellTo + a * Math.PI / 180, w = Math.sqrt(9.81 * k);
+  return `wave(w,vec2(${f1(Math.sin(d))},${f1(-Math.cos(d))}),${k.toFixed(5)},${f1(H / 2 * k)},${f1(w)},px,g,lost);`; }).join('');
 const sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: U, depthWrite: false, side: THREE.DoubleSide,
   vertexShader: 'varying vec3 l; void main(){ l=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec3 l; uniform vec3 cam,sea; uniform float map,time,lines; ${SKY}
-  float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-  float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y)-.5; }
+  fragmentShader: `varying vec3 l; uniform vec3 cam,sea,moon; uniform float time,lines,night; ${SKY} ${CLOUD}
   float grid(vec2 p,float s){ vec2 q=p/s, w=fwidth(q)*1.1, g=abs(fract(q-.5)-.5)/w; return (1.-min(min(g.x,g.y),1.))*(1.-smoothstep(.12,.35,max(w.x,w.y))); }
+  void wave(vec2 p,vec2 d,float k,float s,float w,float px,inout vec2 g,inout float lost){ float vis=1.-smoothstep(.6,2.2,px*k); float a=dot(p,d)*k-w*time;
+    g+=d*s*cos(a)*vis; lost+=s*s*.5*(1.-vis); }
   void main(){ vec2 w=l.xz+cam.xz; float d=length(vec3(l.x,cam.y,l.z)); vec3 v=normalize(vec3(l.x,-cam.y,l.z));
-    float px=max(fwidth(w.x),fwidth(w.y)), r=0.;
-    r+=ns(w/vec2(9.,5.)+time*.35)*(1.-smoothstep(1.5,5.,px));
-    r+=ns(w/vec2(43.,27.)-time*.12)*(1.-smoothstep(7.,24.,px));
-    r+=ns(w/vec2(420.,260.)+time*.01)*.6*(1.-smoothstep(70.,220.,px));
-    float fr=pow(1.-max(-v.y,0.),5.); vec3 ref=sky(normalize(vec3(v.x,-v.y+.06+r*.12,v.z)));
-    vec3 c=mix(sea*(1.+r*.34),ref,clamp(fr*.75+r*fr*.5,0.,.85));
-    float haze=1.-exp(-d/max(38000.,cam.y*7.)); c=mix(c,mix(sky(vec3(v.x,.001,v.z)),mix(away,glow,.12),smoothstep(.35,.95,-v.y)),haze*haze);
-    vec3 chart=vec3(.055,.17,.28); chart+=vec3(.05,.08,.1)*grid(w,185200.);
-    c+=vec3(.05,.07,.08)*grid(w,10000.)*smoothstep(6000.,16000.,cam.y)*(1.-map)*lines;
-    c=mix(c,chart,map); gl_FragColor=vec4(c,1.);
+    float px=max(length(dFdx(w)),length(dFdy(w))); vec2 g=vec2(0.); float lost=0.;
+    vec2 bent=w+(texture2D(noiseTex,w/900.).rg-.5)*46.;
+    { vec2 w=bent; ${waveCode} }
+    float gust=texture2D(noiseTex,w/5200.).g; g*=.7+.6*gust;
+    vec2 r1=texture2D(noiseTex,w/23.+time*.012).rg-.5, r2=texture2D(noiseTex,w/61.-time*.006).gr-.5; float fine=1.-smoothstep(.15,1.2,px);
+    g+=(r1*.10+r2*.10)*fine; lost+=.0025*(1.-fine);
+    vec3 n=normalize(vec3(-g.x,1.,-g.y)); float c0=max(dot(-v,n),0.), fr=.02+.98*pow(1.-c0,5.)/(1.+lost*40.);
+    vec3 r=reflect(v,n); r.y=abs(r.y)+sqrt(lost)*.9; r=normalize(r);
+    vec2 hit=w+r.xz/max(r.y,.06)*700.; float cv=smoothstep(60.,260.,cloudAt(hit,3.).y)*(1.-flatMap), tow=pow(max(dot(normalize(r.xz),normalize(sun.xz))*.5+.5,0.),6.);
+    vec3 grey=mix(away,zenith,.5)*.62+glow*tow*.16*under; vec3 ref=mix(sky(r),grey,cv*.85*smoothstep(0.,.12,r.y));
+    vec3 c=sea*(.62+.5*dot(n,normalize(vec3(sun.x,.55,sun.z))))*(1.-.18*cv); c=mix(c,ref,clamp(fr,0.,.92));
+    float sp=220./(1.+lost*9000.); c+=vec3(.85,.88,.95)*night*.55*pow(max(dot(r,moon),0.),sp)*(1.-cv)*(sp/220.*.8+.2);
+    c+=vec3(1.,.62,.32)*disc*.5*pow(max(dot(r,normalize(sun+vec3(0.,.02,0.))),0.),sp*.6)*(1.-cv*.6);
+    c=mix(c,mix(sky(vec3(v.x,.001,v.z)),mix(away,glow,.03),smoothstep(.35,.95,-v.y)),hazeAt(d,cam.y));
+    vec3 chart=vec3(.055,.17,.28); chart+=vec3(.05,.08,.1)*grid(w,185200.)*lines;
+    c+=vec3(.05,.07,.08)*grid(w,10000.)*smoothstep(6000.,16000.,cam.y)*(1.-flatMap)*lines;
+    c=mix(c,chart,flatMap); gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }` }));
 sea.renderOrder = -10; sea.frustumCulled = false; scene.add(sea);
+
+// The clouds are worked out at low resolution, then laid over sea and sky; ships and planes go on top,
+// each hidden by however much cloud lies in front of it.
+const flat = new THREE.PlaneGeometry(2, 2), cloudScene = new THREE.Scene(), flatCam = new THREE.Camera();
+const cloudPass = new THREE.Mesh(flat, new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false,
+  vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `varying vec2 u; uniform vec3 cam; uniform mat3 camRot; uniform vec4 lens; ${SKY} ${CLOUD}
+  void main(){ vec3 d=normalize(camRot*vec3((u+lens.zw)*lens.xy,-1.)); float a,b; gl_FragColor=vec4(0.); if(flatMap>.99||!slab(cam,d,a,b)) return;
+    b=min(b,a+60000.); if(d.y<0.) b=min(b,-cam.y/d.y); a=max(a,clearD*.9); if(b<=a||a>90000.) return;
+    float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), T=1.; vec3 C=vec3(0.);
+    float tow=pow(max(dot(normalize(d.xz+1e-5),normalize(sun.xz))*.5+.5,0.),4.); vec3 amb=mix(away,zenith,.5), hz=sky(vec3(d.x,.001,d.z));
+    const int N=44; float ds;
+    for(int i=0;i<N;i++){ float f=(float(i)+j)/float(N), s=a+(b-a)*f*f; ds=(b-a)*2.*max(f,.01)/float(N); // finer steps close in
+       vec3 p=cam+d*s; float v, k=density(p,s,v);
+      if(k>.001){ float al=1.-exp(-k*.022*ds), v2, side=density(p+vec3(sun.x,.12,sun.z)*220.,s,v2);
+        vec3 lit=mix(amb*.56,mix(amb*1.5,glow,(.06+.42*tow)*under),smoothstep(.0,.9,v)); lit+=glow*(1.-side)*under*(.04+.42*tow)*(1.-.5*v); lit*=1.-.22*k*(1.-v);
+        lit=mix(lit,hz,hazeAt(s,cam.y)); C+=T*al*lit; T*=1.-al; if(T<.02) break; } }
+    gl_FragColor=vec4(C,1.-T); }` }));
+cloudPass.frustumCulled = false; cloudScene.add(cloudPass);
+const cloudLay = new THREE.Mesh(flat, new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  vertexShader: 'varying vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }',
+  // The screen holds display colours, so cloud colour is converted before it's blended in.
+  fragmentShader: `varying vec2 u; uniform sampler2D cloudTex; void main(){ vec2 e=1.1/vec2(textureSize(cloudTex,0)); vec4 c=(texture2D(cloudTex,u+e)+texture2D(cloudTex,u-e)+texture2D(cloudTex,u+vec2(e.x,-e.y))+texture2D(cloudTex,u+vec2(-e.x,e.y)))*.25; vec3 k=c.rgb/max(c.a,.001); gl_FragColor=vec4(k,1.);
+    #include <colorspace_fragment>
+    gl_FragColor=vec4(gl_FragColor.rgb*c.a,c.a); }` }));
+cloudLay.renderOrder = -8; cloudLay.frustumCulled = false; scene.add(cloudLay);
+export function renderClouds(renderer) { renderer.setRenderTarget(cloudRT); renderer.render(cloudScene, flatCam); renderer.setRenderTarget(null); }
+export function resizeClouds(w, h, k) { k = Math.min(k, Math.sqrt(3e5 / (w * h))); cloudRT.setSize(Math.max(2, w * k | 0), Math.max(2, h * k | 0)); }
+
+// Gives any material the same haze and cloud as the sea. `glass` ones fade out instead of turning grey.
+function inAir(m, glass) {
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWP;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 q=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        q=instanceMatrix*q;
+      #endif
+      vWP=(modelMatrix*q).xyz; }`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vWP; uniform vec3 cam; uniform vec2 screen; uniform sampler2D cloudTex; ${SKY} ${CLOUD}
+      float veil(){ vec3 r=vWP-cam; float L=length(r),a,b,T=0.,v; r/=L; if(!slab(cam,r,a,b)) return 1.; b=min(b,L); if(b<=a) return 1.; float ds=(b-a)/12.;
+        for(int i=0;i<12;i++){ float t=a+ds*(float(i)+.5); T+=density(cam+r*t,t,v)*ds; } return exp(-T*.022); }
+      void main() {`).replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      { vec3 r=vWP-cam; float h=hazeAt(length(r),cam.y), T=veil(); ${glass ? 'gl_FragColor.a*=T*(1.-h);'
+        : `vec4 k=texture2D(cloudTex,gl_FragCoord.xy/screen); vec3 cc=k.a>.02?k.rgb/k.a:away;
+        gl_FragColor.rgb=mix(cc,mix(gl_FragColor.rgb,sky(vec3(r.x,.001*length(r),r.z)),h),T);`} }`); };
+  return m;
+}
 
 const hemi = new THREE.HemisphereLight('#cfe0f2', '#2b3d4c', 1), sun = new THREE.DirectionalLight('#fff', 1);
 scene.add(hemi, sun, sun.target);
@@ -116,8 +205,8 @@ function warship(s) {
   if (s.type === 'heavy cruiser') parts.push(box(b * .8, .6, L * .3, 0, h + .4, L * .32, '#7d6a4c')); // floatplane deck aft
   return parts;
 }
-const solid = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-const wakeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+const solid = inAir(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+const wakeMat = inAir(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), true);
 function wake(s) {
   const p = [], c = [], n = 14, L = s.len * 5, col = [.72, .82, .88];
   const row = i => { const k = i / n, w = s.beam * (.42 + k * 1.5); return [w, s.len * .42 + k * L, .5 * (1 - k) ** 1.6]; };
@@ -134,7 +223,7 @@ for (const s of ships) {
     for (let i = 0; i <= 22; i++) for (const x of [-.48, 0, .48]) { p.push(x * dw, dh + .5, (i / 22 - .5) * dl * .97); c.push(1, .95, .8); }
     for (let i = 0; i <= 8; i++) { p.push((i / 8 - .5) * dw, dh + .3, dl / 2 + .4); c.push(1, .12, .08); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-    const L = LAUNCHES.find(l => l.ship === s.id), pts = new THREE.Points(q, new THREE.PointsMaterial({ size: .7, vertexColors: true, transparent: true, depthWrite: false }));
+    const L = LAUNCHES.find(l => l.ship === s.id), pts = new THREE.Points(q, inAir(new THREE.PointsMaterial({ size: .7, vertexColors: true, transparent: true, depthWrite: false }), true));
     pts.userData = { on: at(4, 22), off: L.t + LAUNCH_SPAN + 60 }; deckLights.push(pts); g.add(pts);
   }
   scene.add(g); shipMesh.set(s, g);
@@ -163,11 +252,16 @@ for (const type of Object.keys(TYPES)) {
 }
 
 const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+export function setPixels(w, h) { U.screen.value.set(w, h); }
 export function update(t, camera, dist, sec, chart = 1) { // chart: strength of the grid lines and flat map, 0 to 1
   const h = sunHeight(t); look(h);
   const b = SUN_BEARING * Math.PI / 180, a = h * Math.PI / 180;
   sunDir.set(Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)); U.disc.value = clamp((h + 1.2) / .8, 0, 1) * 1.5;
-  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.lines.value = chart; U.map.value = chart * THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 4.75, 5.25);
+  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.lines.value = chart; U.flatMap.value = chart * THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 5.02, 5.4);
+  const [mh, mb] = moonAt(t).map(x => x * Math.PI / 180); moonDir.set(Math.sin(mb) * Math.cos(mh), Math.sin(mh), -Math.cos(mb) * Math.cos(mh));
+  U.night.value = clamp((-h - 3) / 8, 0, 1); U.under.value = clamp((h + 9) / 7, 0, 1); U.clearD.value = dist;
+  const to = (WEATHER.windFrom + 180) * Math.PI / 180, blown = WEATHER.wind * (t - 16200); U.drift.value.set(Math.sin(to) * blown, -Math.cos(to) * blown);
+  U.camRot.value.setFromMatrix4(camera.matrixWorld); const e = camera.projectionMatrix.elements; U.lens.value.set(1 / e[0], 1 / e[5], e[8], e[9]);
   sea.position.set(camera.position.x, 0, camera.position.z); dome.position.copy(camera.position);
   hemi.intensity = now.light * 1.25; sun.intensity = now.sun; sun.color.copy(now.tint);
   sun.position.copy(camera.position).add(V.set(sunDir.x, Math.max(sunDir.y, .16), sunDir.z).multiplyScalar(1000)); sun.target.position.copy(camera.position);

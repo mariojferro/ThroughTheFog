@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { scene, update } from './scene.js';
+import { scene, update, renderClouds, resizeClouds, setPixels } from './scene.js';
 import { find, fleet, pose, ships, planes, airborne, TYPES } from './sim.js';
 import * as sym from './symbols.js';
 import { SHOTS, LENGTH, shotAt, clockAt, storyAtClock } from './story.js';
@@ -15,9 +15,15 @@ let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = cl
 const cam = { on: null, e: 0, n: 0, up: 0, yaw: 180, pitch: 60, dist: 40000 }; // free camera; e and n move with the fleet
 const target = new THREE.Vector3(), P = {};
 
+// Sharpness of the picture and of the clouds. If the device can't keep up, step down.
+const QUALITY = [[1, .6], [.75, .45], [.55, .35], [.4, .25]]; let quality = 0, slow = 0, frames = 0, lock = false;
+function pace(dt) {
+  if (document.hidden || lock) return; frames++; if (dt > .034) slow++;
+  if (frames >= 45) { if (slow > 28 && quality < QUALITY.length - 1) { quality++; resize(); } frames = slow = 0; }
+}
 function resize() {
-  const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(r); renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, h * .09, w, h); sym.resize(w, h, r);
+  const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, 2) * QUALITY[quality][0];
+  renderer.setPixelRatio(r); renderer.setSize(w, h, false); setPixels(w * r, h * r); resizeClouds(w, h, QUALITY[quality][1]); camera.aspect = w / h; camera.setViewOffset(w, h, 0, h * .09, w, h); sym.resize(w, h, Math.min(devicePixelRatio || 1, 2));
 }
 addEventListener('resize', resize); resize();
 
@@ -47,7 +53,7 @@ function place(v) {
   const y = v.yaw * D, p = v.pitch * D;
   camera.position.set(v.x + v.dist * Math.sin(y) * Math.cos(p), Math.max(2.5, v.y + v.dist * Math.sin(p)), v.z - v.dist * Math.cos(y) * Math.cos(p));
   camera.up.set(v.pitch > 88 ? -Math.sin(y) : 0, v.pitch > 88 ? 0 : 1, v.pitch > 88 ? Math.cos(y) : 0);
-  camera.near = clamp(v.dist * .03, .4, 4000); camera.updateProjectionMatrix();
+  camera.near = clamp(Math.min(v.dist * .03, camera.position.y * .5), .4, 4000); camera.updateProjectionMatrix();
   camera.lookAt(v.x, v.y, v.z); camera.updateMatrixWorld(); view = v;
 }
 
@@ -75,7 +81,7 @@ function frame(ms) {
     if (mode === 'story') { story += dt; if (story >= LENGTH) { story = LENGTH - .01; clock = clockAt(story); release(null); } else clock = clockAt(story); }
     else { clock += dt * rate; if (clock >= END) { clock = END; playing = false; ui(); } }
   }
-  move(dt);
+  move(dt); pace(dt);
   const title = !$('start').hidden;
   if (title) { clock = at(4, 25, 40); lookAt('akagi', clock, target); }
   let v = title ? { x: target.x, y: target.y + 38, z: target.z, yaw: 130 + 318 + (calm ? 0 : ms / 1000 * .5), pitch: 7, dist: 300 * Math.max(1, 1.5 / camera.aspect) }
@@ -85,7 +91,7 @@ function frame(ms) {
     v = { x: lerp(a.x, v.x, k), y: lerp(a.y, v.y, k), z: lerp(a.z, v.z, k), yaw: a.yaw + dy * k, pitch: lerp(a.pitch, v.pitch, k), dist: Math.exp(lerp(Math.log(a.dist), Math.log(v.dist), k)) };
     if (blend.k >= 1) blend = null;
   }
-  place(v); const strength = overlay(v.dist, dt); update(clock, camera, v.dist, ms / 1000, strength); renderer.render(scene, camera);
+  place(v); const strength = overlay(v.dist, dt); update(clock, camera, v.dist, ms / 1000, strength); renderClouds(renderer); renderer.render(scene, camera);
   sym.draw(clock, camera, mode === 'free' ? cam.on : null, strength, labels !== 1, title); tick();
 }
 
@@ -195,5 +201,5 @@ function tick() {
   if (o.invented) d += ', position invented. Her name isn’t known either';
   put('detail', d);
 }
-window.fog = { seek(s) { mode = 'story'; blend = null; story = s; clock = clockAt(s); playing = false; $('start').hidden = true; ui(); }, look(o, t) { release(null); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, SHOTS };
+window.fog = { lock() { lock = true; quality = 0; resize(); }, get quality() { return quality; }, seek(s) { mode = 'story'; blend = null; story = s; clock = clockAt(s); playing = false; $('start').hidden = true; ui(); }, look(o, t) { release(null); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, SHOTS };
 ui(); requestAnimationFrame(frame);
