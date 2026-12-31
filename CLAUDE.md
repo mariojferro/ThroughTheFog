@@ -6,7 +6,7 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs; Mario hasn't reviewed it yet.
 
-Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene.
+Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene. In the clean view, symbols and names come back when zoomed out too far to see the ships.
 
 **Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including the order of work, the look, and the wording of the captions.
 

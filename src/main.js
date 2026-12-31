@@ -85,8 +85,18 @@ function frame(ms) {
     v = { x: lerp(a.x, v.x, k), y: lerp(a.y, v.y, k), z: lerp(a.z, v.z, k), yaw: a.yaw + dy * k, pitch: lerp(a.pitch, v.pitch, k), dist: Math.exp(lerp(Math.log(a.dist), Math.log(v.dist), k)) };
     if (blend.k >= 1) blend = null;
   }
-  place(v); update(clock, camera, v.dist, ms / 1000, labels < 2); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'free' ? cam.on : null, labels < 2, labels === 0, title); tick();
+  place(v); const strength = overlay(v.dist, dt); update(clock, camera, v.dist, ms / 1000, strength); renderer.render(scene, camera);
+  sym.draw(clock, camera, mode === 'free' ? cam.on : null, strength, labels !== 1, title); tick();
+}
+
+// How strongly to draw symbols, names and grid. In the clean view that's nothing up close,
+// fading in once what you're watching is too small to make out.
+let shown = 1;
+function overlay(dist, dt) {
+  const look = mode === 'story' ? shotAt(story).look : cam.on, o = typeof look === 'string' ? find(look) : look;
+  const from = o?.kind === 'plane' ? 1200 : 6000;
+  const want = labels < 2 ? 1 : smooth(clamp(Math.log(dist / from) / Math.log(1.8), 0, 1));
+  shown += (want - shown) * Math.min(1, dt * 6); if (Math.abs(want - shown) < .004) shown = want; return shown;
 }
 
 // ---- Hands on ------------------------------------------------------------
@@ -137,9 +147,9 @@ $('explore').onclick = () => { $('start').hidden = true; release(null); clock = 
 $('bar').min = START; $('bar').max = END;
 $('bar').oninput = e => { const t = +e.target.value; release(); clock = t; ui(); };
 $('rate').onchange = e => { release(); rate = +e.target.value; playing = true; ui(); };
-// One button, three views: 0 symbols and names, 1 symbols only, 2 just the scene.
-// In the last one the controls fade away too, and a tap brings them back.
-const VIEWS = ['Labels: all', 'Labels: symbols', 'Labels: off'];
+// One button, three views: 0 symbols and names, 1 symbols only, 2 just the scene, with
+// symbols and names returning when zoomed far out. In the last one the controls fade away too, and a tap brings them back.
+const VIEWS = ['Labels: all', 'Labels: symbols', 'Labels: far only'];
 $('labels').onclick = () => { labels = (labels + 1) % 3; if (labels < 2) showControls(); else hideSoon(1200); ui(); };
 let hideTimer = 0;
 function hideSoon(ms = 4000) { clearTimeout(hideTimer); if (labels === 2) hideTimer = setTimeout(hideControls, ms); }

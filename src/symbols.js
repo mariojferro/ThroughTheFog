@@ -8,7 +8,7 @@ const JP = '#c4161c', US = '#1f5fa8', IVORY = '#f6f0df';
 const canvas = document.getElementById('symbols'), g = canvas.getContext('2d');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), v = new THREE.Vector3(), q = new THREE.Vector3(), P = {};
 export let hits = []; // what can be tapped, in screen pixels
-let W, H, dpr;
+let W, H, dpr, K = 1; // K: overall strength, 0 to 1
 export function resize(w, h, r) { W = w; H = h; dpr = r; canvas.width = w * r; canvas.height = h * r; }
 
 function project(camera, x, y, z, out) {
@@ -34,7 +34,7 @@ const free = (x, y, w, h) => !taken.some(b => x < b[0] + b[2] && x + w > b[0] &&
 
 function symbol(s, a, sel) { // s: {x,y,glyph,side,name,sub,dir,big}
   const k = s.big ? 1.35 : 1, w = 34 * k, h = 24 * k;
-  g.globalAlpha = a; const col = s.side === 'us' ? US : JP;
+  a *= K; g.globalAlpha = a; const col = s.side === 'us' ? US : JP;
   if (s.dir) { g.strokeStyle = IVORY; g.lineWidth = 2; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + s.dir[0] * 32 * k, s.y + s.dir[1] * 32 * k); g.stroke(); }
   g.fillStyle = col; g.strokeStyle = sel ? '#ffd84d' : IVORY; g.lineWidth = sel ? 3 : 1.5;
   g.beginPath(); if (s.side === 'us') g.roundRect(s.x - w / 2, s.y - h / 2, w, h, h / 2); else if (s.air) { g.moveTo(s.x - w / 2, s.y + h / 2); g.lineTo(s.x - w / 2, s.y - h * .1); g.lineTo(s.x, s.y - h * .72); g.lineTo(s.x + w / 2, s.y - h * .1); g.lineTo(s.x + w / 2, s.y + h / 2); g.closePath(); } else g.rect(s.x - w / 2, s.y - h / 2, w, h);
@@ -47,14 +47,15 @@ function text(s, y, a, sel, small) {
   g.font = `600 ${small ? 14 : 15}px "Barlow Semi Condensed","Arial Narrow",sans-serif`;
   const w = Math.max(g.measureText(s.name).width, s.sub ? g.measureText(s.sub).width : 0) + 6, h = s.sub ? 34 : 18;
   if (!sel && !s.big && s.o?.kind !== 'place' && !free(s.x - w / 2, y, w, h)) return; taken.push([s.x - w / 2, y, w, h]);
-  g.globalAlpha = a; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.fillStyle = sel ? '#ffd84d' : IVORY;
+  g.globalAlpha = a * K; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.fillStyle = sel ? '#ffd84d' : IVORY;
   g.strokeText(s.name, s.x, y); g.fillText(s.name, s.x, y);
   if (s.sub) { g.font = `500 13px "Barlow Semi Condensed","Arial Narrow",sans-serif`; g.strokeText(s.sub, s.x, y + 17); g.fillStyle = IVORY; g.fillText(s.sub, s.x, y + 17); }
   g.globalAlpha = 1;
 }
 const far = m => m > 60000 ? `${Math.round(m / 1852)} nautical miles` : m > 950 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`;
 
-export function draw(t, camera, selected, show, names, bare) {
+export function draw(t, camera, selected, strength, names, bare) {
+  K = strength;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); hits = []; taken.length = 0; if (bare) return;
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360), list = [], a = {}, b = {};
   const add = (o, len, extra) => {
@@ -84,7 +85,7 @@ export function draw(t, camera, selected, show, names, bare) {
   const drawn = [];
   for (const s of list) {
     if (s.o.kind === 'place') s.dir = null;
-    const sel = s.o === selected || (selected?.unit && s.o === selected.unit), fade = clamp((46 - s.px) / 24, 0, 1) * s.alpha * (show ? 1 : 0);
+    const sel = s.o === selected || (selected?.unit && s.o === selected.unit), fade = clamp((46 - s.px) / 24, 0, 1) * s.alpha;
     if (s.o.kind === 'unit' && s.px > 9) { continue; }
     if (fade > .02) {
       if (s.rank > 1 && !sel && drawn.some(d => Math.abs(d.x - s.x) < (s.rank === 4 ? 48 : 30) && Math.abs(d.y - s.y) < (s.rank === 4 ? 36 : 22))) continue; // don't pile up
@@ -92,9 +93,10 @@ export function draw(t, camera, selected, show, names, bare) {
     } else if (s.alpha < .05 || (s.o.kind === 'place' && s.alpha < .05)) continue;
     s.fade = fade; s.sel = sel; hits.push({ o: s.o, x: s.x, y: s.y, r: Math.max(24, Math.min(s.px / 2, 160)) });
   }
-  for (const s of drawn.slice().reverse()) symbol(s, s.fade, s.sel);
+  if (K > .02) for (const s of drawn.slice().reverse()) symbol(s, s.fade, s.sel);
   for (const s of drawn) taken.push([s.x - 17, s.y - 14, 34, 28]);
-  if (names) for (const s of list) { if (s.fade === undefined || (!show && s.o.kind !== 'ship')) continue;
+  names = names && K > .02;
+  if (names) for (const s of list) { if (s.fade === undefined) continue;
     const near = s.fade < .5, sub = s.sub || (s.sel || near || s.big || s.o.kind === 'place' || camera.position.y > 4000 ? '' : far(s.depth));
     text({ ...s, sub }, s.y + (near ? Math.min(s.px * .14, 48) + 12 : s.big ? 20 : 15), Math.max(s.fade, s.alpha * (near ? .85 : 0)), s.sel, near); }
   // Name the plane being followed, and any named airman's plane close by.

@@ -163,11 +163,11 @@ for (const type of Object.keys(TYPES)) {
 }
 
 const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
-export function update(t, camera, dist, sec, chart = true) { // chart: grid lines, and the flat map from high up
+export function update(t, camera, dist, sec, chart = 1) { // chart: strength of the grid lines and flat map, 0 to 1
   const h = sunHeight(t); look(h);
   const b = SUN_BEARING * Math.PI / 180, a = h * Math.PI / 180;
   sunDir.set(Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)); U.disc.value = clamp((h + 1.2) / .8, 0, 1) * 1.5;
-  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.lines.value = chart ? 1 : 0; U.map.value = !chart ? 0 : THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 4.75, 5.25);
+  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.lines.value = chart; U.map.value = chart * THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 4.75, 5.25);
   sea.position.set(camera.position.x, 0, camera.position.z); dome.position.copy(camera.position);
   hemi.intensity = now.light * 1.25; sun.intensity = now.sun; sun.color.copy(now.tint);
   sun.position.copy(camera.position).add(V.set(sunDir.x, Math.max(sunDir.y, .16), sunDir.z).multiplyScalar(1000)); sun.target.position.copy(camera.position);
