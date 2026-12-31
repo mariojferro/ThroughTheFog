@@ -103,7 +103,7 @@ Mario's notes waiting for it:
 
 ## The script plan
 
-Talked through with Mario on December 31, 2026. Agreed unless marked open. No lines have been written to this plan yet.
+Talked through with Mario on December 31, 2026. Agreed unless marked open. Chapter 1 is written and approved (`script-dawn-omniscient.md`); the rest isn't written.
 
 - **The script now covers the whole battle,** not only dawn. Dawn is its first chapter.
 - **Three scripts:** omniscient, Japanese and American. The omniscient one is written first and is the master; the other two are checked against it. They are separate drafts, not the master with lines removed, because the omniscient one tells what the commanders don't know and the side ones find out with them.
