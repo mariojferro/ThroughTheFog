@@ -133,9 +133,7 @@ A first outline of the day, for structure only. Times after 5:00 are from memory
 
 - **The story never goes back in time** (Mario): the battle plays out in real time, and that is the point of the project. Clock order, with the Japanese fleet as home, cutting away when something happens elsewhere. Jumps forward are allowed.
 
-Open:
-
-- **Where the story ends.** Mario: not at the last bomb on *Hiryu*; the American planes coming home and the following days belong in it, though perhaps not at full length. Claude's suggestion: unbroken real time on June 4 until about nightfall, then jumps forward to the scenes that matter on June 5 to 7, ending when *Yorktown* sinks. This would lengthen chapter 10 and push the short version toward 90 minutes.
+- **The story ends when *Yorktown* sinks,** on the morning of June 7 (Mario). Story pace jumps over the quiet stretches as it already does; real time runs the whole span and skips nothing. Chapter 10 in the outline above becomes several short chapters: the evening and night of June 4, then June 5, 6 and 7. That may push the short version toward 90 minutes. It also means ship tracks for three days, not one; between scenes they can be straight lines between known positions, rated inferred.
 
 ## To do later
 
