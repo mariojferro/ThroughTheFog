@@ -1,7 +1,8 @@
 // Checks the movement against the timeline: launch times, counts, speeds, no jumps.
 import { planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
 import { readFileSync } from 'node:fs';
-import { SHOTS, LENGTH } from '../src/story.js';
+import { STORY, REAL } from '../src/story.js';
+const SHOTS = STORY.shots, LENGTH = STORY.length;
 import { WEATHER, cloudNoise } from '../src/weather.js';
 import { at, DEPART, START, END } from '../src/data.js';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) bad++; };
@@ -36,8 +37,10 @@ ok(Math.abs(c / N / N - .8) < .02, `cloud covers ${(c / N / N * 100).toFixed(0)}
 ok(WEATHER.base[1] + WEATHER.thick < 2000, 'the lowest fighter patrol, at 2,000 m, is above the cloud tops');
 const long = SHOTS.flatMap(s => s.lines).filter(l => l.length > 125); ok(!long.length, `no subtitle is too long to read (${SHOTS.flatMap(s => s.lines).filter(l => l.length).length} lines)`);
 for (const [i, id] of [['akagi-f-0', 'Shirane'], ['hiryu-b-0', 'Tomonaga'], ['chikuma-1', 'Chikuma No. 1'], ['tone-4', 'Tone No. 4']]) {
-  const L = planes.find(p => p.id === i).launch, s = SHOTS.find(s => L >= s.t && L < s.t + s.dur && !s.rate && s.look !== 'fleet'); ok(!!s, `the story is watching when ${id} leaves (shot ${SHOTS.indexOf(s) + 1})`); }
+  const L = planes.find(p => p.id === i).launch, s = SHOTS.find(s => L >= s.t && L < s.t + s.dur * (s.rate ?? 1) && !s.rate && s.look !== 'fleet'); ok(!!s, `the story is watching when ${id} leaves (shot ${SHOTS.indexOf(s) + 1})`); }
 const plain = s => s.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), script = readFileSync(new URL('../docs/narration-dawn.md', import.meta.url), 'utf8');
-ok(plain(script.split('\n').filter(l => l.startsWith('>')).map(l => l.slice(1)).join(' ')) === plain(SHOTS.flatMap(s => s.lines).filter(l => l.length).join(' ')), 'the subtitles match the script word for word');
-ok(SHOTS.every((s, i) => !i || s.t >= SHOTS[i - 1].t), 'the story never runs backwards'); console.log(`      the story lasts ${(LENGTH / 60).toFixed(1)} minutes`);
+ok(plain(script.split('\n').filter(l => l.startsWith('>')).map(l => l.slice(1).replace(/\*\*/g, '')).join(' ')) === plain(SHOTS.flatMap(s => s.lines.map((l, i) => l.length ? s.ids[i] + ' ' + l : '')).join(' ')), 'the subtitles match the script, words and numbers');
+ok(SHOTS.every((s, i) => !i || s.t >= SHOTS[i - 1].t + SHOTS[i - 1].dur * (SHOTS[i - 1].rate ?? 1) - .01), 'the story never runs backwards');
+ok(REAL.shots.every((s, i) => !s.rate && Math.abs(s.t - (i ? REAL.shots[i - 1].t + REAL.shots[i - 1].dur : START)) < .01) && Math.abs(REAL.length - (END - START)) < .01, `the real-time version skips nothing and never speeds up (${REAL.shots.length} shots, ${(REAL.length / 60).toFixed(0)} minutes)`);
+ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => p.id === s.look).launch <= s.t + 15), 'quiet shots of a plane start once it is leaving or in the air'); console.log(`      the story lasts ${(LENGTH / 60).toFixed(1)} minutes`);
 process.exit(bad ? 1 : 0);

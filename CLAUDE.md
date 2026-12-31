@@ -6,7 +6,7 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs, smoothly on Mario's device. Mario has reviewed it and likes it.
 
-Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. The plain models are good as they are: get everything else historically right before making them detailed. Sea, sky and clouds came first, then the narration script, which Mario approved. It plays as subtitles; no voice-over for now. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene. In the clean view, symbols and names come back when zoomed out too far to see the ships.
+Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. The plain models are good as they are: get everything else historically right before making them detailed. Sea, sky and clouds came first, then the narration script, which Mario approved. It plays as subtitles; no voice-over for now. One button steps through four views: names and symbols, names only, symbols only, and a clean view that looks like real life, with nothing over the scene. Up close there are only names; symbols are for the map view, once the ships are too small to see (the clean view shows both there). The exact changeover is still being tested: the “Symbols appear at” slider is for Mario to find it, and comes out afterwards. Symbols should look official: they follow NATO APP-6 / MIL-STD-2525. Subtitles run a third slower than the first version, slower still during big camera moves. Every line has a number (part.line) shown on screen during development. There are two versions of the story: story pace, which skips quiet stretches, and real time, which skips nothing.
 
 **Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including the order of work, the look, and the wording of the captions.
 
@@ -25,7 +25,7 @@ Decided by Mario: true scale for ships, planes and distances, with unit symbols 
 - `src/data.js`: the history the scene plays: positions, launches, courses. Correct facts here and in the timeline together.
 - `src/weather.js`: cloud, sea, wind, visibility and moon, with sources.
 - `src/sim.js`: works out where everything is at any moment, straight from the clock. Nothing is simulated.
-- `src/story.js`: the guided path: shots, subtitles and their ratings. Shots are timed so each launch falls inside its silence.
+- `src/story.js`: the guided path: shots, subtitles and their ratings. Shots are timed so each launch falls inside its silence. `STORY` skips ahead; `REAL` plays the whole hour, with quiet shots in the gaps.
 - `src/scene.js`, `src/symbols.js`, `src/main.js`, `src/index.html`: the 3D shapes, the unit symbols, the camera and controls, the page.
 - `test/check.mjs`: checks launch times, counts, speeds and that nothing jumps.
 

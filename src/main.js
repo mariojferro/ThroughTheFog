@@ -2,16 +2,17 @@ import * as THREE from 'three';
 import { scene, update, renderClouds, resizeClouds, setPixels } from './scene.js';
 import { find, fleet, pose, ships, planes, airborne, TYPES } from './sim.js';
 import * as sym from './symbols.js';
-import { SHOTS, LENGTH, shotAt, clockAt, lineAt, storyAtClock } from './story.js';
+import { STORY, REAL } from './story.js';
 import { START, END, EVENTS, KNOT, at } from './data.js';
 
-const $ = id => document.getElementById(id), D = Math.PI / 180, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+let last = {}; const $ = id => document.getElementById(id), D = Math.PI / 180, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 4e6);
 
 // ---- State ---------------------------------------------------------------
-let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = clockAt(0), labels = 0, clean = false, blend = null;
+let path = STORY; // which version of the story: STORY skips ahead, REAL plays the whole hour
+let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = START, labels = 0, clean = false, blend = null;
 const cam = { on: null, e: 0, n: 0, up: 0, yaw: 180, pitch: 60, dist: 40000 }; // free camera; e and n move with the fleet
 const target = new THREE.Vector3(), P = {};
 
@@ -37,7 +38,7 @@ const mix = (v, k) => Array.isArray(v) ? lerp(v[0], v[1], k) : v;
 const smooth = k => k * k * (3 - 2 * k);
 const A = new THREE.Vector3();
 function storyView(t) {
-  const s = shotAt(story), k = smooth(clamp((story - s.at) / s.dur, 0, 1)), wide = Math.max(1, 1.15 / camera.aspect);
+  const s = path.shotAt(story), k = smooth(clamp((story - s.at) / s.dur, 0, 1)), wide = Math.max(1, 1.15 / camera.aspect);
   let d = Array.isArray(s.dist) ? Math.exp(lerp(Math.log(s.dist[0]), Math.log(s.dist[1]), k)) : s.dist;
   const f = s.from ? (d - s.dist[0]) / (s.dist[1] - s.dist[0]) : 1; // slide across in step with the zoom
   if (s.from) lookAt(s.from, t, A); const h = lookAt(s.look, t, target); if (s.from) target.lerpVectors(A, target, f);
@@ -65,12 +66,15 @@ function words() { const b = $('caption').getBoundingClientRect(), w = Math.min(
 function release(follow) {
   if (mode === 'free') return;
   leftAt = story; mode = 'free'; rate = 1; blend = null;
-  const s = shotAt(story), v = view ?? storyView(clock), f = fleet(clock);
+  const s = path.shotAt(story), v = view ?? storyView(clock), f = fleet(clock);
   cam.on = typeof s.look === 'string' && s.look !== 'fleet' ? find(s.look) : null; if (follow !== undefined) cam.on = follow;
   Object.assign(cam, { yaw: v.yaw, pitch: v.pitch, dist: v.dist, e: v.x - f[0], n: -v.z - f[1], up: v.y });
   ui();
 }
-function rejoin(s) { startBlend(); mode = 'story'; story = clamp(s, 0, LENGTH - .02); clock = clockAt(story); playing = true; ui(); }
+function rejoin(s) { startBlend(); mode = 'story'; story = clamp(s, 0, path.length - .02); clock = path.clockAt(story); playing = true; ui(); }
+function usePath(p) { // switch versions, staying at the same moment
+  if (p === path) return; const was = path.clockAt(leftAt), now = clock; path = p; leftAt = path.storyAtClock(was); if (mode === 'story') { story = clamp(path.storyAtClock(now), 0, path.length - .02); clock = path.clockAt(story); startBlend(); }
+}
 function startBlend() { if (view && !calm) blend = { from: { ...view }, k: 0 }; }
 function follow(o, dist) {
   release(o); startBlend(); cam.on = o; const len = o.len || 200;
@@ -82,7 +86,7 @@ function detach() { if (!cam.on) return; const f = fleet(clock); cam.e = target.
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (ms - (frame.last ?? ms)) / 1000); frame.last = ms;
   if (playing) {
-    if (mode === 'story') { story += dt; if (story >= LENGTH) { story = LENGTH - .01; clock = clockAt(story); release(null); } else clock = clockAt(story); }
+    if (mode === 'story') { story += dt; if (story >= path.length) { story = path.length - .01; clock = path.clockAt(story); release(null); } else clock = path.clockAt(story); }
     else { clock += dt * rate; if (clock >= END) { clock = END; playing = false; ui(); } }
   }
   move(dt); pace(dt);
@@ -95,18 +99,18 @@ function frame(ms) {
     v = { x: lerp(a.x, v.x, k), y: lerp(a.y, v.y, k), z: lerp(a.z, v.z, k), yaw: a.yaw + dy * k, pitch: lerp(a.pitch, v.pitch, k), dist: Math.exp(lerp(Math.log(a.dist), Math.log(v.dist), k)) };
     if (blend.k >= 1) blend = null;
   }
-  place(v); const strength = overlay(v.dist, dt); update(clock, camera, v.dist, ms / 1000, strength); renderClouds(renderer); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'free' ? cam.on : null, strength, labels !== 1, title, mode === 'story' ? shotAt(story).hide : null, mode === 'story' && !title && !clean ? words() : null); tick();
+  place(v); mapView(dt); const s = mode === 'story' && !title ? path.shotAt(story) : null, on = labels === 0 || labels === 3;
+  update(clock, camera, v.dist, ms / 1000, map); renderClouds(renderer); renderer.render(scene, camera);
+  sym.draw(clock, camera, mode === 'free' ? cam.on : null, { map, names: on || labels === 1 ? 1 : 0, symbols: on || labels === 2 ? 1 : 0, near: labels < 2 ? 1 : 0, bare: title, hide: s?.hide, words: s && !clean ? words() : null }); tick();
 }
 
-// How strongly to draw symbols, names and grid. In the clean view that's nothing up close,
-// fading in once what you're watching is too small to make out.
-let shown = 1;
-function overlay(dist, dt) {
-  const look = mode === 'story' ? shotAt(story).look : cam.on, o = typeof look === 'string' ? find(look) : look;
-  const from = o?.kind === 'plane' ? 1200 : 6000;
-  const want = labels < 2 ? 1 : smooth(clamp(Math.log(dist / from) / Math.log(1.8), 0, 1));
-  shown += (want - shown) * Math.min(1, dt * 6); if (Math.abs(want - shown) < .004) shown = want; return shown;
+// Names or map? Once the nearest ship would look shorter than `symbolsAt` pixels, the view turns into a
+// map with symbols and grid lines. A little slack each way stops it flickering at the edge.
+let map = 0, isMap = false, symbolsAt = 14, lastPx = 0;
+function mapView(dt) {
+  const px = sym.sizeOnScreen(clock, camera); isMap = px < symbolsAt * (isMap ? 1.08 : 1);
+  if (Math.abs(Math.log(px / (lastPx || px))) > .7) map = +isMap; lastPx = px;           // a cut: no fade
+  map = clamp(map + (isMap ? dt : -dt) * 2, 0, 1);
 }
 
 // ---- Hands on ------------------------------------------------------------
@@ -124,7 +128,7 @@ canvas.addEventListener('pointermove', e => {
 });
 const up = e => {
   if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup' && clean) showControls();
-  else if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup') { const o = sym.hitAt(e.clientX, e.clientY); if (o) follow(o); else if (labels === 2) hideControls(); }
+  else if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup') { const o = sym.hitAt(e.clientX, e.clientY); if (o) follow(o); else if (labels === 3) hideControls(); }
   pts.delete(e.pointerId); pinch = 0;
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -151,27 +155,34 @@ addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', ()
 
 // ---- Controls ------------------------------------------------------------
 const time = (t, s) => { const h = t / 3600 | 0, m = t / 60 % 60 | 0; return `${h}:${String(m).padStart(2, '0')}${s ? ':' + String(t % 60 | 0).padStart(2, '0') : ''}`; };
-function toggle() { if (!$('start').hidden) clock = clockAt(story); if (!playing && clock >= END) clock = START; playing = !playing; $('start').hidden = true; ui(); }
+function toggle() { if (!$('start').hidden) clock = path.clockAt(story); if (!playing && clock >= END) clock = START; playing = !playing; $('start').hidden = true; ui(); }
 $('play').onclick = toggle; $('begin').onclick = toggle;
 $('explore').onclick = () => { $('start').hidden = true; release(null); clock = at(4, 25, 40); playing = true; startBlend(); Object.assign(cam, { on: find('akagi'), yaw: 20, pitch: 12, dist: 520 }); ui(); };
 $('bar').min = START; $('bar').max = END;
-$('bar').oninput = e => { const t = +e.target.value; release(); clock = t; ui(); };
-$('rate').onchange = e => { release(); rate = +e.target.value; playing = true; ui(); };
-// One button, three views: 0 symbols and names, 1 symbols only, 2 just the scene, with
-// symbols and names returning when zoomed far out. In the last one the controls fade away too, and a tap brings them back.
-const VIEWS = ['Labels: all', 'Labels: symbols', 'Labels: far only'];
-$('labels').onclick = () => { labels = (labels + 1) % 3; if (labels < 2) showControls(); else hideSoon(1200); ui(); };
+const jump = t => { if (mode === 'story' && path.whole) { story = clamp(t - START, 0, path.length - .02); clock = path.clockAt(story); } else { release(); clock = t; } }; // the real-time story can be entered anywhere
+$('bar').oninput = e => { jump(+e.target.value); ui(); };
+$('rate').onchange = e => {
+  const v = e.target.value; $('start').hidden = true; playing = true;
+  if (v === 'story') { usePath(STORY); if (mode === 'free') rejoin(path.storyAtClock(clock)); }
+  else if (v === '1' && mode === 'story') usePath(REAL); else { release(); rate = +v; } ui();
+};
+$('beginReal').onclick = () => { path = REAL; toggle(); };
+$('tune').oninput = e => { symbolsAt = +e.target.value; put('tuned', symbolsAt); };
+// One button, four views: 0 names up close and symbols with names on the map, 1 names only,
+// 2 symbols only (on the map), 3 just the scene, with symbols and names on the map. In the last one the controls fade away too, and a tap brings them back.
+const VIEWS = ['Labels: both', 'Labels: names', 'Labels: symbols', 'Labels: far only'];
+$('labels').onclick = () => { labels = (labels + 1) % 4; if (labels < 3) showControls(); else hideSoon(1200); ui(); };
 let hideTimer = 0;
-function hideSoon(ms = 4000) { clearTimeout(hideTimer); if (labels === 2) hideTimer = setTimeout(hideControls, ms); }
+function hideSoon(ms = 4000) { clearTimeout(hideTimer); if (labels === 3) hideTimer = setTimeout(hideControls, ms); }
 function hideControls() {
-  if (labels !== 2 || !$('start').hidden || $('info').open) return;
+  if (labels !== 3 || !$('start').hidden || $('info').open) return;
   clearTimeout(hideTimer); clean = true; if ($('foot').contains(document.activeElement)) canvas.focus();
   if (!hideControls.told) { hideControls.told = true; $('hint').hidden = false; setTimeout(() => { $('hint').hidden = true; }, 3000); } ui();
 }
 function showControls() { clean = false; $('hint').hidden = true; ui(); hideSoon(); }
 for (const e of ['pointerdown', 'pointermove', 'input', 'focusin']) $('foot').addEventListener(e, () => hideSoon());
-const ended = () => leftAt > LENGTH - 1;
-$('left').onclick = () => rejoin(ended() ? 0 : leftAt); $('now').onclick = () => rejoin(storyAtClock(clock));
+const ended = () => leftAt > path.length - 1;
+$('left').onclick = () => rejoin(ended() ? 0 : leftAt); $('now').onclick = () => rejoin(path.storyAtClock(clock));
 $('about').onclick = () => $('info').showModal(); $('close').onclick = () => $('info').close();
 const group = (l, a) => `<optgroup label="${l}">${a.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
 const lead = (id, what) => [id, `${find(id).name}, ${what}`];
@@ -187,19 +198,19 @@ $('go').onchange = e => {
   canvas.focus();
 };
 $('marks').innerHTML = EVENTS.map(e => `<button style="left:${(e.t - START) / (END - START) * 100}%" data-t="${e.t}" title="${time(e.t)}  ${e.text} (${e.rating})" aria-label="Go to ${time(e.t)}, ${e.text}"></button>`).join('');
-$('marks').onclick = e => { const t = e.target.dataset.t; if (t) { release(); clock = +t - 5; playing = true; $('start').hidden = true; ui(); } };
+$('marks').onclick = e => { const t = e.target.dataset.t; if (t) { jump(Math.max(START, +t - 5)); playing = true; $('start').hidden = true; ui(); } };
 
 function ui() {
   const free = mode === 'free'; document.body.dataset.mode = mode;
-  $('left').textContent = ended() ? 'Watch again' : 'Back to where I left the story'; $('now').hidden = ended() && clock >= clockAt(LENGTH - .01) - 1;
-  $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = rate;
-  document.body.classList.toggle('clean', clean); $('labels').textContent = VIEWS[labels]; $('caption').hidden = free || labels === 2 || !$('start').hidden; $('who').hidden = !free || labels === 2;
+  $('left').textContent = ended() ? 'Watch again' : 'Back to where I left the story'; $('now').hidden = ended() && clock >= path.clockAt(path.length - .01) - 1;
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = mode === 'free' ? rate : path.whole ? 1 : 'story'; $('dev').hidden = clean || !$('start').hidden;
+  document.body.classList.toggle('clean', clean); $('labels').textContent = VIEWS[labels]; $('caption').hidden = free || labels === 3 || !$('start').hidden; $('who').hidden = !free || labels === 3;
 }
-let last = {};
 const put = (id, s) => { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } };
 function tick() {
   put('clock', time(clock, true)); $('bar').value = clock; $('bar').style.setProperty('--p', (clock - START) / (END - START) * 100 + '%');
-  if (mode === 'story') { const l = lineAt(story), s = shotAt(story); put('say', l); put('note', l ? (s.rate ? `Shown at ${s.rate} times speed. ` : '') + (s.note ?? '') : ''); return; }
+  if (mode === 'story') { const l = path.lineAt(story), s = path.shotAt(story); put('say', l);
+    put('line', l ? path.idAt(story) : s.quiet ? 'quiet shot' : `${s.part}, silence`); put('note', l ? (s.rate ? `Shown at ${Math.round(s.rate)} times speed. ` : '') + (s.note ?? '') : ''); return; }
   const o = cam.on; if (!o) { put('name', 'Free camera'); put('detail', 'Tap any ship, plane or symbol to follow it'); return; }
   put('name', o.name); let d = o.type ? TYPES[o.type]?.name ?? o.type[0].toUpperCase() + o.type.slice(1) : o.note ?? '';
   if (o.kind === 'plane') { pose(o, clock, P);
@@ -207,5 +218,5 @@ function tick() {
   if (o.invented) d += ', position invented. Her name isn’t known either';
   put('detail', d);
 }
-window.fog = { lock() { lock = true; quality = 0; resize(); }, get quality() { return quality; }, seek(s) { mode = 'story'; blend = null; story = s; clock = clockAt(s); playing = false; $('start').hidden = true; ui(); }, look(o, t) { release(null); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, SHOTS };
+window.fog = { lock() { lock = true; quality = 0; resize(); }, get quality() { return quality; }, seek(s) { mode = 'story'; blend = null; story = s; clock = path.clockAt(s); playing = false; $('start').hidden = true; ui(); }, look(o, t) { release(null); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, real(on) { path = on ? REAL : STORY; }, set symbolsAt(n) { symbolsAt = n; }, set labels(n) { labels = n; ui(); } };
 ui(); requestAnimationFrame(frame);
