@@ -101,6 +101,41 @@ Mario's notes waiting for it:
 - **2.5:** center the picture on Yamamoto's force, and say who he is.
 - **Parts 4 to 10:** rewritten from Mario's notes, not yet approved.
 
+## The script plan
+
+Talked through with Mario on December 31, 2026. Agreed unless marked open. No lines have been written to this plan yet.
+
+- **The script now covers the whole battle,** not only dawn. Dawn is its first chapter.
+- **Three scripts:** omniscient, Japanese and American. The omniscient one is written first and is the master; the other two are checked against it. They are separate drafts, not the master with lines removed, because the omniscient one tells what the commanders don't know and the side ones find out with them.
+- **A side version hides what that side didn't know,** from the free camera too. It shows what they believed until they learn what is real: for example the American force drawn where it was reported, not where it was. This rests on the record of who knew what, which is patchy, so parts will be rated inferred.
+- **"Why" leads:** the plan and its strain. Nagumo has two jobs, Midway and any American carriers, and one set of planes. "How" (the way carriers work) is used where the picture shows it. "Who" stays thin, because thoughts and words aren't invented.
+- **The thread through the day** is what Nagumo believes against what is true, with one piece of the truth reaching him in each chapter.
+- **Two depths.** Every line is marked core or extra. The short version plays core lines only; the long version plays all of them; real time plays all of them spread across the actual clock. A core line never depends on an extra.
+- **Lengths (targets for now):** the short version of the whole battle in 1 to 1.5 hours; dawn about 8 to 10 minutes of that.
+- **Dawn starts at 4:00** and catches the viewer up on the map during the quiet before the launch. No separate prologue.
+- **Explanation goes in the quiet stretches;** the busy ones say little.
+- **Dawn sets up what pays off later:** the half held back, the thin search, *Chikuma*'s plane, *Tone*'s late plane, and that a deck does one thing at a time.
+
+A first outline of the day, for structure only. Times after 5:00 are from memory and the Montemayor videos, not yet checked.
+
+| # | Clock | Chapter | Short version |
+|---|---|---|---|
+| 1 | 4:00 to 5:00 | Dawn: the strike leaves | 9 min |
+| 2 | 5:00 to 7:00 | Found: the fleet is sighted; the strike hits Midway | 8 min |
+| 3 | 7:00 to 8:30 | The decision: Midway's planes attack, the rearming order, *Tone*'s report | 15 min |
+| 4 | 8:30 to 9:20 | Recovery: the strike lands; American groups search | 6 min |
+| 5 | 9:20 to 10:20 | The torpedo squadrons | 10 min |
+| 6 | 10:20 to 10:30 | The dive bombers, close to real time | 8 min |
+| 7 | 10:30 to 12:30 | *Hiryu* strikes back at *Yorktown* | 7 min |
+| 8 | 12:30 to 15:00 | The second strike, on the same carrier | 7 min |
+| 9 | 15:00 to 17:10 | *Hiryu* is found and hit | 5 min |
+| 10 | After | The sinkings, the cancellation, the following days | 5 min |
+
+Open, suggested by Claude:
+
+- The story never goes back in time: clock order, the Japanese fleet as home, cutting away when something happens elsewhere.
+- The real-time clock stops when *Hiryu* is hit; the rest is told on the map.
+
 ## To do later
 
 - **Colors by perspective** (Mario): friend and enemy colors change with the perspective being told. The omniscient view gets something more neutral. Until then, red is Japanese and blue is American, as on American maps of 1942.
@@ -108,5 +143,6 @@ Mario's notes waiting for it:
 
 ## Open questions
 
-1. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
-2. Is this one battle done well, or the first of a series?
+1. Is this one battle done well, or the first of a series?
+
+Answered December 31, 2026: understanding how the battle was won and lost leads; see "The script plan".
