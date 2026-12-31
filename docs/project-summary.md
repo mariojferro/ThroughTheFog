@@ -90,20 +90,13 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 - **Ship and aircraft models** will be checked closely by enthusiasts.
 - **Going beyond the half hour** brings in distance and empty time. The fleets were well over 100 miles apart and the main action ran from dawn to evening, so it would need time compression, quick jumps between places and a map view that zooms into the scene.
 
-## Paused: script first
+## Built from the script
 
-December 31, 2026: Mario paused development to work out the full script in a separate chat. The build then follows that script, instead of more piecemeal changes. Don't change the scene or story until the script is ready.
-
-Mario's notes waiting for it:
-
-- **1.2:** the blinking signal lamp floats in the air beside *Akagi*. Put it on the ship, probably on the bridge. This is a mistake in the scene, not a script question.
-- **1.2:** explain quickly that *Akagi* is the flagship and that Nagumo is aboard.
-- **2.5:** center the picture on Yamamoto's force, and say who he is.
-- **Parts 4 to 10:** rewritten from Mario's notes, not yet approved.
+December 31, 2026: Mario paused development to get the script down first, then approved chapter 1 and asked for it to be built before the rest is written. It is built and waits for Mario's review on screen. The notes that were waiting are done: *Akagi*'s signal lamp now sits on the front of the bridge, 1.3 says the flagship carries Nagumo, and 2.4 and 3.2 say who Yamamoto is, with the picture centered on his force.
 
 ## The script plan
 
-Talked through with Mario on December 31, 2026. Agreed unless marked open. Chapter 1 is written and approved (`script-dawn-omniscient.md`); the rest isn't written.
+Talked through with Mario on December 31, 2026. Agreed unless marked open. Chapter 1 is written and approved (`script-dawn-omniscient.md`), and built; the rest isn't written.
 
 - **The script now covers the whole battle,** not only dawn. Dawn is its first chapter.
 - **Three scripts:** omniscient, Japanese and American. The omniscient one is written first and is the master; the other two are checked against it. They are separate drafts, not the master with lines removed, because the omniscient one tells what the commanders don't know and the side ones find out with them.

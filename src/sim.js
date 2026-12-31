@@ -2,7 +2,7 @@
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
 import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
-  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, FLEET_AT_430, START, END, at } from './data.js';
+  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, US_FLIGHTS, FLEET_AT_430, START, END, at } from './data.js';
 
 const D = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v));
@@ -55,6 +55,11 @@ export function spot([la, lo]) {
 export const places = PLACES.map(p => ({ ...p, len: 0,
   e: p.nm * NM * sin(p.bearing * D), n: p.nm * NM * cos(p.bearing * D) }))
   .concat(SUBS.map(s => ({ ...s, len: 0, sub: true, ...spot(s.at) })), FORCES.map(s => ({ ...s, len: 0, force: true, ...spot(s.at) })));
+for (const f of US_FLIGHTS) { // each plane on its own straight line out
+  const a = places.find(p => p.id === f.from), b = places.find(p => p.id === f.to);
+  for (let i = 0; i < f.n; i++) { const deg = b ? Math.atan2(b.e - a.e, b.n - a.n) / D : f.bearings[0] + (f.bearings[1] - f.bearings[0]) * (i + .5) / f.n;
+    places.push({ id: `${f.id}-${i + 1}`, flight: f.id, name: f.name, note: f.note, unnamed: i !== f.label, len: 0, e: a.e, n: a.n, course: deg, t: f.t, v: f.knots * KNOT }); }
+}
 export const routes = ROUTES.map(r => ({ ...r, path: r.path.map(p => ({ ...spot(p), date: p[2] })) }));
 
 // ---- Planes ------------------------------------------------------------
@@ -244,7 +249,7 @@ export function pose(o, t, out = {}) {
     const [e, n] = shipEN(o, t); out.x = e; out.y = 0; out.z = -n; out.heading = course(t); out.pitch = out.bank = 0; return out;
   }
   if (o.kind === 'unit') return pose(o.planes.find(p => airborne(p, t)) ?? o.planes[0], t, out);
-  if (o.kind === 'place') { out.x = o.e; out.y = 0; out.z = -o.n; out.pitch = out.bank = 0; out.heading = (o.course ?? 0) * Math.PI / 180; return out; }
+  if (o.kind === 'place') { const go = o.flight ? max(0, t - o.t) * o.v : 0, h = (o.course ?? 0) * D; out.x = o.e + sin(h) * go; out.y = 0; out.z = -(o.n + cos(h) * go); out.pitch = out.bank = 0; out.heading = h; return out; }
   const b = planeEN(o, t); out.x = b[0]; out.y = b[1 + 1]; out.z = -b[1];
   out.pitch = out.bank = 0; out.heading = course(t) + (o.aim ?? 0);
   if (!airborne(o, t)) return out;

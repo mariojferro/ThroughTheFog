@@ -1,6 +1,6 @@
 # Script, omniscient: chapter 1, dawn
 
-December 31, 2026. Written by Claude to the plan in `project-summary.md` ("The script plan"). **Approved by Mario on December 31, 2026, with fixes to 2.2, 2.3, 8.6, 8.7 and 15.1, which are made here.** It hasn't been built yet: until it is, it does not replace `narration-dawn.md`, which the build still plays; nothing in `src/` has changed.
+December 31, 2026. Written by Claude to the plan in `project-summary.md` ("The script plan"). **Approved by Mario on December 31, 2026, with fixes to 2.2, 2.3, 8.6, 8.7 and 15.1, which are made here.** Built the same day: the subtitles use it word for word, and it replaces `narration-dawn.md`.
 
 How to read it:
 
@@ -9,7 +9,7 @@ How to read it:
 - The basis is given under each part, with the same source letters and ratings as `timeline-dawn.md`. Page numbers for [P] are PDF pages. For [P]'s chapters 1 to 3 we only know the chapter, not the page.
 - Lines kept word for word from the approved script are marked *(kept)*.
 
-Length, by the build's present subtitle formula and counting words only: the core is 69 lines, 896 words, about 10.0 minutes. With silences and camera moves, expect about 12. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 29 lines, 513 words, about 5.5 minutes.
+Length, by the build's present subtitle formula and counting words only: the core is 69 lines, 896 words, about 10.0 minutes. As built, with silences and camera moves, the short version runs 14.2 minutes and the full one 20.3. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 29 lines, 513 words, about 5.5 minutes.
 
 ## 1. Four in the morning
 *4:00. Close beside Akagi, in moonlight.*

@@ -39,7 +39,7 @@ export const INVENTED_DESTROYERS = [
 // Places far from the fleet, as bearing and distance from it at 4:30. Documented (Bates).
 export const PLACES = [
   { id: 'midway', name: 'Midway', bearing: 134, nm: 240, kind: 'island' },
-  { id: 'us', name: 'American carriers', note: 'position at 4:30', bearing: 83, nm: 215, kind: 'us', course: 210 }, // course: ordered for the night (Bates); still held at 4:30 is inferred
+  { id: 'us', name: 'American carriers', note: 'Enterprise, Hornet, Yorktown', bearing: 83, nm: 215, kind: 'us', course: 210 }, // course: ordered for the night (Bates); still held at 4:30 is inferred
 ];
 
 // Japanese submarines near Midway, by latitude and longitude. The two lines are from Yamamoto's orders
@@ -79,6 +79,21 @@ export const ROUTES = [
   { id: 'kondo', side: 'jp', to: 'kondo', loose: true, path: [[32.6, 132.2]] },
   { id: 'us', side: 'us', to: 'us', loose: true, path: [[21.35, 202.05, 'May 28 and 30'], [32.04, 187.06, 'June 2']] },
 ];
+// What the Americans have in the air. From Midway: 22 flying boats at about 4:15 (documented; Bates, Shattered Sword).
+// Bates gives the plan drawn here: 22 lines across the half circle from 200 to 020 degrees, at about 100 knots. Shattered
+// Sword has them all around the island. The B-17s left "immediately" after them (Bates) for the convoy; their minute and speed are inferred.
+// From Yorktown: ten planes to the north, out to 100 miles (combat narrative, Bates), at 4:20 or 4:31; which directions is invented.
+export const US_FLIGHTS = [
+  { id: 'pby', from: 'midway', t: at(4, 15), n: 22, bearings: [200, 380], knots: 100, name: 'Flying boats', note: '22 searching', label: 9 },
+  { id: 'b17', from: 'midway', t: at(4, 20), n: 1, to: 'convoy', knots: 150, name: 'B-17 bombers', note: '15, bound for the convoy', label: 0 },
+  { id: 'sbd', from: 'us', t: at(4, 20), n: 10, bearings: [270, 450], knots: 100, name: 'Yorktown’s search', note: '10 planes', label: 5 },
+];
+
+// The planned search: 300 miles out, then 60 to the left; Haruna's plane 150 and 40. Documented (Nagumo).
+export const SEARCH_LEGS = { plan: [300, 60], 'haruna-7': [150, 40] };
+
+// Earlier attacks by these carriers, shown on the widest map.
+export const PAST = [['Pearl Harbor', 'December 7, 1941', 21.35, 202.05], ['Darwin', 'February 19, 1942', -12.46, 130.84]];
 export const LABELS = [['Japan', 36.4, 138.4], ['Hawaii', 19.6, 204.5]];
 
 // Launches. Start times and order on deck: Shattered Sword, reported. The gap between

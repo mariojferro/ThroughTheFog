@@ -13,7 +13,7 @@
 // Ours: the pale outline, so they show on a dark sea, and a dashed outline for an invented position.
 import * as THREE from 'three';
 import { ships, units, places, routes, spot, planes, pose, airborne, fleet } from './sim.js';
-import { DEPART, NM, LABELS, LAUNCHES, GATHER_RADIUS } from './data.js';
+import { DEPART, NM, KNOT, LABELS, PAST, SEARCH_LEGS, LAUNCHES, GATHER_RADIUS } from './data.js';
 
 const JP = '#d22a2a', US = '#2f7fd6', IVORY = '#f6f0df', JP_LINE = '#f0685c', US_LINE = '#6db4ff';
 const canvas = document.getElementById('symbols'), g = canvas.getContext('2d');
@@ -51,7 +51,7 @@ function symbol(s, a, sel) { // s: {x,y,shape,side,dir,big,faint}
   if (s.shape === 'force') { // hatched, as on the charts
     g.globalAlpha = a * .45; g.fill(f); g.globalAlpha = a; g.save(); g.clip(f); g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); for (let x = -44; x < 44; x += 6) { g.moveTo(x, 18); g.lineTo(x + 18, -18); } g.stroke(); g.restore();
   } else g.fill(f);
-  g.globalAlpha = a; g.strokeStyle = IVORY; g.lineWidth = s.big && s.shape === 'plane' ? .9 : 1.4; if (s.faint) g.setLineDash([3, 2.5]); g.stroke(f);
+  g.globalAlpha = a; g.strokeStyle = IVORY; g.lineWidth = s.shape === 'plane' && (s.big || s.side === 'us') ? .9 : 1.4; if (s.faint) g.setLineDash([3, 2.5]); g.stroke(f);
   g.restore();
 }
 function text(s, y, a, sel, small) {
@@ -119,6 +119,16 @@ function small(s, x, y, a, size = 13, col = IVORY) { // a date or a place name, 
   g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.globalAlpha = 1;
 }
 
+// The planned search: each plane's line dashed, solid as far as it has flown (at 120 knots, inferred).
+function searchPlan(t, camera, a) {
+  g.save(); g.globalAlpha = a; g.lineCap = 'round';
+  const line = (pts, w, col, dash) => { const q = pts.map(([e, n]) => project(camera, e, 0, -n, {})); if (q.some(p => !p)) return; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.setLineDash(dash); g.lineWidth = w; g.strokeStyle = col; g.stroke(); g.setLineDash([]); };
+  for (const p of planes) { const b = p.search ?? p.unit?.search; if (b == null) continue;
+    const f = fleet(p.launch), [out, left] = SEARCH_LEGS[p.id] ?? SEARCH_LEGS.plan, h = b * Math.PI / 180, s = [f[0], f[1]], go = (d, h, q) => [q[0] + Math.sin(h) * d * NM, q[1] + Math.cos(h) * d * NM], turn = go(out, h, s);
+    line([s, turn, go(left, h - Math.PI / 2, turn)], 1.8, JP_LINE, [5, 6]); if (t > p.launch) line([s, go(Math.min(out, (t - p.launch) * 120 * KNOT / NM), h, s)], 3.2, JP_LINE, []); }
+  g.restore();
+}
+
 // How long the nearest carrier-sized ship would look, in screen pixels. Decides between names and symbols.
 export function sizeOnScreen(t, camera) {
   let d = Infinity; for (const s of ships) { pose(s, t, P); d = Math.min(d, Math.hypot(P.x - camera.position.x, camera.position.y, P.z - camera.position.z)); }
@@ -127,7 +137,7 @@ export function sizeOnScreen(t, camera) {
 
 // map: 0 up close, 1 when far enough out to be a map. names, symbols: how strongly to show each on the map.
 // near: how strongly to show names up close. words: [x, y, w, h] kept clear for the subtitles.
-export function draw(t, camera, selected, { map, names, symbols, near: nearNames, seen, words, bare }) {
+export function draw(t, camera, selected, { map, names, symbols, near: nearNames, seen, words, bare, plan = 0 }) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); hits = []; taken.length = 0; if (bare) return;
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360), list = [], a = {}, b = {};
   const add = (o, len, extra) => {
@@ -159,7 +169,8 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
     if (r && f && Math.hypot(r.x - f.x, r.y - f.y) < 60) list.pop(); } // still too close to the fleet to tell apart
   const far = clamp(1.6 - fleetPx / 60, 0, 1), show = map * far * Math.max(names, symbols);
   const dates = show > .02 ? routes.flatMap(r => { const k = seen(r.id === 'us' ? 'us' : 'route-' + r.id); return k > 0 ? route(r, t, camera, show, k) : []; }) : [];
-  for (const p of places) add(p, 0, { side: p.sub || p.force ? 'jp' : 'us', small: p.force, shape: p.sub ? 'sub' : p.force || p.id === 'us' ? 'force' : 'island', faint: p.invented, name: p.unnamed ? '' : p.name, sub: p.unnamed ? '' : p.note, rank: p.kind === 'place' && !p.force && !p.sub ? .5 : p.id === 'convoy' ? .8 : p.minor ? 1.5 : p.sub ? 1.6 : 1, alpha: far * seen(p.sub ? 'subs' : p.id) });
+  if (plan > 0 && show > .02) searchPlan(t, camera, show * plan);
+  for (const p of places) if (!p.flight || t >= p.t) add(p, 0, { side: p.sub || p.force ? 'jp' : 'us', small: p.force || p.flight, shape: p.flight ? 'plane' : p.sub ? 'sub' : p.force || p.id === 'us' ? 'force' : 'island', faint: p.invented, name: p.unnamed ? '' : p.name, sub: p.unnamed ? '' : p.note, rank: p.kind === 'place' && !p.force && !p.sub ? .5 : p.id === 'convoy' ? .8 : p.minor || p.flight ? 1.5 : p.sub ? 1.6 : 1, alpha: far * seen(p.sub ? 'subs' : p.flight ?? p.id) });
 
   // The circles where each carrier's planes gather, dotted, while they do.
   if (Math.max(names, symbols) > 0 && t > LAUNCHES[0].t && t < DEPART + 12) for (const L of LAUNCHES) {
@@ -191,6 +202,8 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
   }
   if (symbols > .02) { for (const s of drawn.slice().reverse()) symbol(s, s.fade * symbols, s.sel); for (const s of drawn) { const r = s.o.kind === 'place' || s.big ? room(s) : 17; taken.push([s.x - r, s.y - r * .8, 2 * r, 1.6 * r]); } }
   else if (names > .02) for (const s of drawn) { g.globalAlpha = s.fade * names; g.fillStyle = s.side === 'us' ? US : JP; g.beginPath(); g.arc(s.x, s.y, s.big ? 4 : 2.5, 0, 7); g.fill(); g.globalAlpha = 1; }
+  const past = seen('past'); if (past > .02 && show > .02 && names > .02 && camera.position.y > 3e6) for (const [n, d, la, lo] of PAST) { const { e, n: north } = spot([la, lo]), p = project(camera, e, 0, -north, a); if (!p) continue;
+      g.globalAlpha = show * past; g.beginPath(); g.arc(p.x, p.y, 5, 0, 7); g.fillStyle = JP; g.fill(); g.lineWidth = 1.6; g.strokeStyle = IVORY; g.stroke(); const at = clamp(p.x, 52, W - 52); small(n, at, p.y - 18, show * past, 16); small(d, at, p.y + 18, show * past, 13); }
   for (const s of list) { if (s.fade === undefined) continue;
     // Up close, name only what can be seen: ships from about 4 pixels long, planes from about 2.
     const close = map < .5, a = close ? s.alpha * nearNames * (1 - 2 * map) * (s.o.kind === 'place' ? 0 : clamp((s.px - (s.o.kind !== 'unit' ? 3 : mini > .02 ? .3 : 1.3)) / (mini > .02 && s.o.kind === 'unit' ? .2 : 1.2), 0, 1)) : s.fade * names * (2 * map - 1);
