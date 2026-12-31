@@ -39,8 +39,22 @@ export const INVENTED_DESTROYERS = [
 // Places far from the fleet, as bearing and distance from it at 4:30. Documented (Bates).
 export const PLACES = [
   { id: 'midway', name: 'Midway', bearing: 134, nm: 240, kind: 'island' },
-  { id: 'us', name: 'American carriers', note: 'position at 4:30', bearing: 83, nm: 215, kind: 'us' },
+  { id: 'us', name: 'American carriers', note: 'position at 4:30', bearing: 83, nm: 215, kind: 'us', course: 210 }, // course: ordered for the night (Bates); still held at 4:30 is inferred
 ];
+
+// Japanese submarines near Midway, by latitude and longitude. The two lines are from Yamamoto's orders
+// (documented, Bates). That each boat was on her place in line, evenly spaced, is inferred: they arrived
+// late, some only on June 3 (Shattered Sword). I-168 was watching Midway itself (reported); her exact place
+// is invented. Three more, I-121 to I-123, were sent to French Frigate Shoals and Laysan, and aren't shown.
+export const FLEET_AT_430 = [30.95, 179.28];
+export const SUBS = [
+  { id: 'sub-168', name: 'I-168', note: 'place invented', at: [27.95, -177.62], invented: true },
+  ...line('sub-a', 'Seven submarines', 'I-156 to I-159, I-162, I-165, I-166', 7, [28.333, -162.333], [26, -165]),
+  ...line('sub-b', 'Four submarines', 'I-169, I-171, I-174, I-175', 4, [23.5, -166.333], [20, -166.333]),
+];
+function line(id, name, note, n, a, b) {
+  return Array.from({ length: n }, (_, i) => { const k = i / (n - 1); return { id: `${id}-${i + 1}`, name, note, unnamed: i > 0, at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] }; });
+}
 
 // Launches. Start times and order on deck: Shattered Sword, reported. The gap between
 // planes is inferred from "about seven minutes" per carrier.

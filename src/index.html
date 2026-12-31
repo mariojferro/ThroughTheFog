@@ -40,7 +40,7 @@ button.main{background:var(--ink);color:var(--sea);border-color:var(--ink)}
 dialog{width:min(640px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#0f2740;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:22px}
 dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:26px;line-height:1.1}dialog h3{margin:16px 0 2px;font-size:18px}dialog p{margin:0 0 6px}
 #fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
-@media(max-width:620px){#row{gap:6px}#row button,#row select{padding:0 9px}#clock{font-size:22px;width:76px}#go{width:88px}#play{width:62px}#row .push{margin-left:0}}
+@media(max-width:620px){#dev{top:66px}#row{gap:6px}#row button,#row select{padding:0 9px}#clock{font-size:22px;width:76px}#go{width:88px}#play{width:62px}#row .push{margin-left:0}}
 </style>
 </head>
 <body>
@@ -70,11 +70,13 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
   <p>Drag to look around. Scroll or pinch to move closer or farther. Tap a ship, plane or symbol to follow it. Drag with the right button or two fingers to slide sideways. On a keyboard: W A S D to move, Q and E for height, space to pause, L to change the labels.</p>
   <p>The Labels button steps through four views: both, names, symbols, and far only. In “both”, you see names up close, and symbols join them once the ships are too small to make out. Far only leaves just the scene when you’re close, with no captions, and the controls fade until you tap.</p>
   <h3>The symbols</h3>
-  <p>They follow the modern military standard (NATO APP-6, US MIL-STD-2525). It didn’t exist in 1942. Diamonds are hostile ships and arches are hostile aircraft, as seen from the American side. Circles are friendly. A dashed frame marks a position that isn’t confirmed. CV, shown as an arrow, is a carrier; BB a battleship; CC a cruiser; DD a destroyer; TF a task force. F is a fighter, B a bomber, R a search plane, S a submarine hunter.</p>
+  <p>They’re modeled on US Navy charts printed during and just after the war. There was no single official set. Solid hulls are ships, pointing along their course and larger for larger types, with carriers blunter at the bow. A hatched arrow is a whole force, a small plane is a group of aircraft, and a solid circle is a submarine. Red is the enemy and blue is friendly, as on American maps of the time. The pale outlines are ours, and a dashed outline marks an invented position.</p>
   <h3>From the sources</h3>
   <p>The weather: eight-tenths broken cloud with its base at 500 to 1,000 m, visibility of 40 km and a light wind, clearing toward Midway. Also launch times, numbers of aircraft, search directions, and the fleet’s course and speed. The ship positions are for 4:30, from a reconstruction in <i>Shattered Sword</i> by Parshall and Tully. Other sources are Nagumo’s own report and the 1948 Naval War College study.</p>
   <h3>Filled in</h3>
   <p>The pattern of the signal lamps’ flashes. The shapes and tops of the clouds, and the leftover swell: one source calls the sea “somewhat rough”, another calm. The positions of seven destroyers, shown with dashed symbols: the sources say only that they spread out as far as 20 km from the carriers. Also the fleet keeping the same formation all hour, how planes closed up and their exact places in the air, where each patrol went, the patrol routes of the floatplanes, and the minute <i>Haruna</i>’s plane left.</p>
+  <h3>Submarines</h3>
+  <p>There were no Japanese submarines with the carriers. Two lines of them waited far to the east, and one boat, I-168, watched Midway. The lines come from the Japanese orders. The even spacing is inferred and I-168’s exact place is invented. Choose “The submarine lines” under Go to.</p>
   <h3>Left out for now</h3>
   <p>The crews on deck, and one bomber that turned back. The night is shown brighter than it was. Cloud is cleared from between you and whatever you’re watching.</p>
   <p><button class="main" id="close">Close</button></p>

@@ -2,7 +2,7 @@
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
 import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
-  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, START, END, at } from './data.js';
+  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, SUBS, FLEET_AT_430, START, END, at } from './data.js';
 
 const D = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v));
@@ -49,7 +49,11 @@ const shipById = Object.fromEntries(ships.map(s => [s.id, s]));
 const shipEN = (s, t) => { const f = fleet(t); return [s.e + f[0], s.n + f[1]]; };
 
 export const places = PLACES.map(p => ({ ...p, len: 0,
-  e: p.nm * NM * sin(p.bearing * D), n: p.nm * NM * cos(p.bearing * D) }));
+  e: p.nm * NM * sin(p.bearing * D), n: p.nm * NM * cos(p.bearing * D) }))
+  .concat(SUBS.map(s => { // flat map: east-west distance measured at the middle latitude of the two points
+    const [lat, lon] = FLEET_AT_430, dn = s.at[0] - lat, de = (s.at[1] - lon + 540) % 360 - 180;
+    return { ...s, len: 0, kind: 'sub', sub: true, e: de * 60 * NM * cos((lat + s.at[0]) / 2 * D), n: dn * 60 * NM };
+  }));
 
 // ---- Planes ------------------------------------------------------------
 // Rough shapes and numbers for each type. Accelerations are set so the deck runs match
@@ -238,7 +242,7 @@ export function pose(o, t, out = {}) {
     const [e, n] = shipEN(o, t); out.x = e; out.y = 0; out.z = -n; out.heading = course(t); out.pitch = out.bank = 0; return out;
   }
   if (o.kind === 'unit') return pose(o.planes.find(p => airborne(p, t)) ?? o.planes[0], t, out);
-  if (o.kind === 'place') { out.x = o.e; out.y = 0; out.z = -o.n; out.heading = out.pitch = out.bank = 0; return out; }
+  if (o.kind === 'place') { out.x = o.e; out.y = 0; out.z = -o.n; out.pitch = out.bank = 0; out.heading = (o.course ?? 0) * Math.PI / 180; return out; }
   const b = planeEN(o, t); out.x = b[0]; out.y = b[1 + 1]; out.z = -b[1];
   out.pitch = out.bank = 0; out.heading = course(t) + (o.aim ?? 0);
   if (!airborne(o, t)) return out;

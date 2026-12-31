@@ -83,6 +83,21 @@ Outside the scene, but useful to a God's eye narrator.
 
 The Americans first sight the Japanese force after this piece ends, between about 5:20 and 5:34. Sources disagree on the minute.
 
+## Japanese submarines
+
+None were with the carriers. All were far to the east or at Midway.
+
+| Group | Where | Rating | Source |
+|---|---|---|---|
+| I-168 | Watching Midway since about June 1; reported on June 2 that the base was on alert | Reported | B, P |
+| Seven boats: I-156 to I-159, I-162, I-165, I-166 | A line from 28°20'N 162°20'W to 26°00'N 165°00'W, northeast of the island chain | Line documented in the orders; that the boats were on it by June 4 is reported | B, P |
+| Four boats: I-169, I-171, I-174, I-175 | A line from 23°30'N to 20°00'N along 166°20'W, west of Hawaii | Same | B |
+| I-121, I-122, I-123 | Sent to French Frigate Shoals and Laysan as fuel carriers | Reported | P |
+
+- **Why it matters:** the lines were meant to report American carriers coming from Hawaii. They were ordered into place by June 1, but some boats arrived only on June 3, after the carriers had passed. Admiral Komatsu knew they were late and didn't tell Yamamoto or Nagumo (P). So Nagumo's belief that no carriers were near rested partly on a watch that was never kept.
+- **Conflict:** B assumes the boats were on time and lists I-164 where P lists I-162. Possibly one boat under two numbers; not checked.
+- **As shown:** on the wide map only, evenly spaced along the lines (inferred). I-168's exact place is invented. The story doesn't show or mention them yet.
+
 ## The strike
 
 | Carrier | Fighters (Zero) | Bombers | Bomb carried by each bomber | Leaders named in [N] |

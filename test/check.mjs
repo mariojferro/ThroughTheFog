@@ -1,5 +1,5 @@
 // Checks the movement against the timeline: launch times, counts, speeds, no jumps.
-import { planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
+import { places, planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
 import { readFileSync } from 'node:fs';
 import { STORY, REAL } from '../src/story.js';
 const SHOTS = STORY.shots, LENGTH = STORY.length;
@@ -43,4 +43,8 @@ ok(plain(script.split('\n').filter(l => l.startsWith('>')).map(l => l.slice(1).r
 ok(SHOTS.every((s, i) => !i || s.t >= SHOTS[i - 1].t + SHOTS[i - 1].dur * (SHOTS[i - 1].rate ?? 1) - .01), 'the story never runs backwards');
 ok(REAL.shots.every((s, i) => !s.rate && Math.abs(s.t - (i ? REAL.shots[i - 1].t + REAL.shots[i - 1].dur : START)) < .01) && Math.abs(REAL.length - (END - START)) < .01, `the real-time version skips nothing and never speeds up (${REAL.shots.length} shots, ${(REAL.length / 60).toFixed(0)} minutes)`);
 ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => p.id === s.look).launch <= s.t + 15), 'quiet shots of a plane start once it is leaving or in the air'); console.log(`      the story lasts ${(LENGTH / 60).toFixed(1)} minutes`);
+{ const subs = places.filter(p => p.sub), us = places.find(p => p.id === 'us'), mid = places.find(p => p.id === 'midway'), nm = (a, b) => Math.hypot(a.e - b.e, a.n - b.n) / 1852, near = Math.min(...subs.map(s => Math.hypot(s.e, s.n) / 1852));
+  ok(subs.length === 12 && near > 200, `12 submarines, none within ${Math.floor(near / 10) * 10} nm of the carriers`);
+  ok(nm(subs[0], mid) < 30, `I-168 is ${nm(subs[0], mid).toFixed(0)} nm from Midway`);
+  ok(subs.slice(1).every(s => s.e > us.e), 'both submarine lines lie east of the American carriers, which had already passed them'); }
 process.exit(bad ? 1 : 0);
