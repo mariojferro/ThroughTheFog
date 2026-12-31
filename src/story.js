@@ -6,8 +6,8 @@ const M = [195000, -150000]; // metres east and north: a point between the fleet
 export const SHOTS = [
   { t: at(4, 20), dur: 11, look: M, yaw: 180, pitch: 84, dist: 980000, text: 'June 4, 1942, 4:20 in the morning. Four Japanese aircraft carriers are about 240 nautical miles from Midway, about to attack it.' },
   { t: at(4, 20, 11), dur: 11, look: M, yaw: 180, pitch: 84, dist: [980000, 900000], text: 'Three American carriers are 215 nautical miles away. The Japanese don’t know they are there.', note: 'Documented' },
-  { t: at(4, 20, 22), dur: 9, look: 'fleet', from: M, yaw: [180, 200], pitch: [84, 58], dist: [900000, 42000], text: '' },
-  { t: at(4, 20, 31), dur: 13, look: 'fleet', yaw: [200, 212], pitch: [58, 46], dist: [42000, 36000], text: 'The four carriers sail in a loose square, about eight kilometers apart, with their escorts spread around them.', note: 'Reported. Seven destroyers are left out: their positions aren’t known.' },
+  { t: at(4, 20, 22), dur: 9, look: 'fleet', from: M, yaw: [180, 200], pitch: [84, 58], dist: [900000, 62000], text: '' },
+  { t: at(4, 20, 31), dur: 13, look: 'fleet', yaw: [200, 212], pitch: [58, 46], dist: [62000, 55000], text: 'The four carriers sail in a loose square, about eight kilometers apart, with their escorts spread around them.', note: 'Reported. The seven destroyers with dashed symbols are in invented positions.' },
   { t: at(4, 25, 26), dur: 16, look: 'akagi', yaw: [235, 262], pitch: [16, 9], dist: [560, 300], rel: 1, text: 'Akagi, the flagship. Thirty-one aircraft are parked on her deck, fighters at the front, and their engines are warm.', note: 'Reported' },
   { t: at(4, 25, 42), dur: 26, look: 'akagi', yaw: [325, 300], pitch: [11, 14], dist: [260, 330], rel: 1, text: '4:26. Lieutenant Shirane’s Zero goes first.', note: 'Reported' },
   { t: at(4, 26, 8), dur: 30, look: 'akagi-f-0', yaw: [150, 205], pitch: [12, 16], dist: [46, 70], rel: 1, text: 'He circles to wait for the rest. Another plane leaves Akagi every fourteen seconds or so.', note: 'Reported; the interval is worked out from “about seven minutes”' },

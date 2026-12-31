@@ -5,11 +5,14 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); 
 const strike = planes.filter(p => !p.path && !p.unit.patrol), patrol = planes.filter(p => p.unit?.patrol);
 ok(strike.length === 108, `strike is 108 aircraft (${strike.length})`);
 ok(patrol.length === 11, `patrol is 11 (${patrol.length})`);
-ok(ships.length === 13, `13 ships placed (${ships.length})`);
+ok(ships.length === 20, `20 ships placed (${ships.length})`);
 for (const [s, t] of [['akagi', at(4, 26)], ['hiryu', at(4, 28)], ['kaga', at(4, 30)], ['soryu', at(4, 30)]]) {
   const L = planes.filter(p => p.ship.id === s && !p.scout).map(p => p.launch);
   ok(Math.min(...L) === t && Math.max(...L) < t + 420, `${s} launches over seven minutes from its start time`);
 }
+const inv = ships.filter(s => s.invented), cv = ships.filter(s => s.type === 'carrier'), gap = (a, b) => Math.hypot(a.e - b.e, a.n - b.n);
+ok(inv.length === 7 && inv.every(s => cv.some(c => gap(s, c) <= 20000)), 'the 7 invented destroyers are within 20 km of a carrier');
+ok(inv.every(s => ships.every(o => o === s || gap(s, o) > 3000)), 'and at least 3 km from every other ship');
 let mx = [0], mn = [1e9], acc = [0], low = [1e9];
 for (const p of planes) for (let t = p.launch + p.roll + .2; t < END - 1; t += 1) {
   const a = planeEN(p, t), b = planeEN(p, t + .5), c = planeEN(p, t + 1);

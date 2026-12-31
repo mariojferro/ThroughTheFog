@@ -1,7 +1,7 @@
 // Where everything is at any moment. Each position is worked out directly from the
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
-import { SHIPS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
+import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
   STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, START, END, at } from './data.js';
 
 const D = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, min, max, hypot, PI } = Math;
@@ -43,6 +43,8 @@ for (const s of SHIPS) {
       e: s.e + ahead * sin(c) + right * cos(c), n: s.n + ahead * cos(c) - right * sin(c) });
   }
 }
+INVENTED_DESTROYERS.forEach(([e, n], i) => ships.push({ id: `destroyer-${i + 1}`, name: `Destroyer ${i + 1}`, type: 'destroyer',
+  kind: 'ship', len: 118, beam: 11, e, n, invented: true }));
 const shipById = Object.fromEntries(ships.map(s => [s.id, s]));
 const shipEN = (s, t) => { const f = fleet(t); return [s.e + f[0], s.n + f[1]]; };
 

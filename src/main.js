@@ -142,7 +142,7 @@ $('about').onclick = () => $('info').showModal(); $('close').onclick = () => $('
 const group = (l, a) => `<optgroup label="${l}">${a.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
 const lead = (id, what) => [id, `${find(id).name}, ${what}`];
 $('go').innerHTML = '<option value="">Go to…</option>' + group('Views', [['fleet', 'The whole fleet'], ['map', 'The wide map']])
-  + group('Ships', ships.map(s => [s.id, `${s.name.replace(' (unidentified)', '')}, ${s.type}`]))
+  + group('Ships', ships.map(s => [s.id, `${s.name.replace(' (unidentified)', '')}, ${s.invented ? 'position invented' : s.type}`]))
   + group('Strike leaders', ['hiryu-b', 'akagi-f', 'akagi-b', 'kaga-f', 'kaga-b', 'hiryu-f', 'soryu-f', 'soryu-b'].map(u => lead(u + '-0', find(u).name)))
   + group('Patrol', ['akagi', 'hiryu', 'kaga', 'soryu'].map(s => lead(s + '-p-0', find(s).name)))
   + group('Search planes', [['akagi-s-0', 'Akagi search plane'], ['kaga-s-0', 'Kaga search plane'], ...planes.filter(p => p.scout).map(p => [p.id, p.name])]);
@@ -169,6 +169,7 @@ function tick() {
   put('name', o.name); let d = o.type ? TYPES[o.type]?.name ?? o.type[0].toUpperCase() + o.type.slice(1) : o.note ?? '';
   if (o.kind === 'plane') { pose(o, clock, P);
     d += airborne(o, clock) ? `, ${o.unit.scout ? '' : o.unit.name + ', '}${Math.round((P.speed ?? 0) / KNOT / 5) * 5} knots, ${Math.round(P.y / 10) * 10} m up` : `, ${o.scout ? 'aboard ' + o.ship.name : 'on ' + o.ship.name + '’s deck'}, leaves at ${time(o.launch)}`; }
+  if (o.invented) d += ', position invented. Her name isn’t known either';
   put('detail', d);
 }
 window.fog = { seek(s) { mode = 'story'; blend = null; story = s; clock = clockAt(s); playing = false; $('start').hidden = true; ui(); }, look(o, t) { release(null); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, SHOTS };

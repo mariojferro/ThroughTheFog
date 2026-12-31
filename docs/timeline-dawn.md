@@ -159,7 +159,7 @@ Measured from [P]'s diagram (figure 7-2, page 172), in meters from *Akagi*. "Ahe
 
 - ***Akagi* and *Hiryu* lead,** about 8 km apart. *Kaga* and *Soryu* follow about 8 km behind them.
 - **Guard destroyers:** each carrier has one, ready to pick up men from any plane that crashes. *Nowaki* was some 700 meters ahead of *Akagi* and slightly to starboard (P 173); the diagram draws her farther out, about 1,200. *Hagikaze* was with *Kaga* and *Isokaze* with *Soryu*. *Hiryu*'s isn't named.
-- **The other seven destroyers aren't placed.** [P] says only that they spread out as far as 20 km from the carriers (171). Their positions will have to be invented and labeled so.
+- **The other seven destroyers aren't placed.** [P] says only that they spread out as far as 20 km from the carriers (171). Their positions in the 3D version are invented and labeled so (Mario agreed, December 31, 2026). They are unnamed there, since one of the eight remaining names belongs to *Hiryu*'s guard.
 - **Where the planes gathered:** *Akagi*'s and *Kaga*'s turned right after takeoff, *Hiryu*'s and *Soryu*'s left. Each group circled in its own area, drawn about 2.7 km across and centered 3 to 5 km from its carrier.
 
 At these distances a carrier 8 km off looks small: about 1.8° wide at most, or roughly three and a half full moons. From alongside one ship, the rest of the fleet will be specks and shapes, so a sense of the whole fleet has to come from high up.

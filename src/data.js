@@ -28,6 +28,14 @@ export const SHIPS = [
   { id: 'kirishima', name: 'Kirishima', type: 'battleship', e: -1298, n: 17561, len: 222, beam: 31 },
 ];
 
+// The other seven destroyers. INVENTED: the sources say only that the destroyers spread
+// out as far as 20 km from the carriers. These spots make a plausible screen and nothing more.
+// They stay unnamed, because eight names fit eight ships (these and Hiryu's guard) and
+// nothing says which is which. Metres east and north of Akagi at 4:30.
+export const INVENTED_DESTROYERS = [
+  [14000, -7500], [8500, -11000], [-4500, -5500], [-12000, 1500], [-9000, 17000], [6500, 16500], [14000, 9000],
+];
+
 // Places far from the fleet, as bearing and distance from it at 4:30. Documented (Bates).
 export const PLACES = [
   { id: 'midway', name: 'Midway', bearing: 134, nm: 240, kind: 'island' },
