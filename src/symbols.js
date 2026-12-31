@@ -46,7 +46,7 @@ function text(s, y, a, sel, small) {
   g.textAlign = 'center'; g.textBaseline = 'top';
   g.font = `600 ${small ? 14 : 15}px "Barlow Semi Condensed","Arial Narrow",sans-serif`;
   const w = Math.max(g.measureText(s.name).width, s.sub ? g.measureText(s.sub).width : 0) + 6, h = s.sub ? 34 : 18;
-  if (!sel && !s.big && !free(s.x - w / 2, y, w, h)) return; taken.push([s.x - w / 2, y, w, h]);
+  if (!sel && !s.big && s.o?.kind !== 'place' && !free(s.x - w / 2, y, w, h)) return; taken.push([s.x - w / 2, y, w, h]);
   g.globalAlpha = a; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.fillStyle = sel ? '#ffd84d' : IVORY;
   g.strokeText(s.name, s.x, y); g.fillText(s.name, s.x, y);
   if (s.sub) { g.font = `500 13px "Barlow Semi Condensed","Arial Narrow",sans-serif`; g.strokeText(s.sub, s.x, y + 17); g.fillStyle = IVORY; g.fillText(s.sub, s.x, y + 17); }
