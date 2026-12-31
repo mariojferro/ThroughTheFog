@@ -111,7 +111,7 @@ Talked through with Mario on December 31, 2026. Agreed unless marked open. No li
 - **"Why" leads:** the plan and its strain. Nagumo has two jobs, Midway and any American carriers, and one set of planes. "How" (the way carriers work) is used where the picture shows it. "Who" stays thin, because thoughts and words aren't invented.
 - **The thread through the day** is what Nagumo believes against what is true, with one piece of the truth reaching him in each chapter.
 - **Two depths.** Every line is marked core or extra. The short version plays core lines only; the long version plays all of them; real time plays all of them spread across the actual clock. A core line never depends on an extra.
-- **Lengths (targets for now):** the short version of the whole battle in 1 to 1.5 hours; dawn about 8 to 10 minutes of that.
+- **Lengths (targets for now):** the short version of the whole battle in 1 to 1.5 hours. Dawn was first set at 8 to 10 minutes; Mario then chose to keep the longer core of the first draft, about 11 to 12 minutes, since this chapter also has to orient the viewer.
 - **Dawn starts at 4:00** and catches the viewer up on the map during the quiet before the launch. No separate prologue.
 - **Explanation goes in the quiet stretches;** the busy ones say little.
 - **Dawn sets up what pays off later:** the half held back, the thin search, *Chikuma*'s plane, *Tone*'s late plane, and that a deck does one thing at a time.

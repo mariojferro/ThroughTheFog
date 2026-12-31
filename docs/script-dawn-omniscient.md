@@ -9,7 +9,7 @@ How to read it:
 - The basis is given under each part, with the same source letters and ratings as `timeline-dawn.md`. Page numbers for [P] are PDF pages. For [P]'s chapters 1 to 3 we only know the chapter, not the page.
 - Lines kept word for word from the approved script are marked *(kept)*.
 
-Length, by the build's present subtitle formula and counting words only: the core is 67 lines, 856 words, about 9.6 minutes. With silences and camera moves, expect 11 to 12. That is over the 8 to 10 minute target. For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 31 lines, 550 words, about 6 minutes.
+Length, by the build's present subtitle formula and counting words only: the core is 67 lines, 856 words, about 9.6 minutes. With silences and camera moves, expect 11 to 12. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 31 lines, 550 words, about 6 minutes.
 
 ## 1. Four in the morning
 *4:00. Close beside Akagi, in moonlight.*
