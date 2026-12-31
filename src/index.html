@@ -51,21 +51,21 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
 <section id="start">
   <h1>Through the Fog</h1>
   <p>Midway, dawn on June 4, 1942. Watch the story, and look around as it plays: drag to swing the view, scroll or pinch to zoom.</p>
-  <div><button class="main" id="begin">Play the story</button><button id="beginReal">Play in real time (one hour)</button><button id="explore">Explore on my own</button></div>
+  <div><button class="main" id="begin">Play the story</button><button id="beginLong">Play the full story</button><button id="beginReal">Play in real time (one hour)</button><button id="explore">Explore on my own</button></div>
 </section>
 <footer id="foot">
   <div id="caption" hidden><p id="say" aria-live="polite"></p><p><b id="line"></b> <span id="note"></span></p></div>
   <div id="back" hidden><button class="main" id="left">Back to the story’s camera</button><button id="now">Back to where I left it</button></div>
   <div id="time"><input id="bar" type="range" step="1" aria-label="Time of day"><div id="marks"></div></div>
   <div id="row"><button id="play">Play</button><span id="clock"></span>
-    <select id="rate" aria-label="Pace"><option value="story">Story pace</option><option value="1">Real time</option><option value="off" hidden>No story</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
+    <select id="rate" aria-label="Pace"><option value="story">Story</option><option value="long">Full story</option><option value="1">Real time</option><option value="off" hidden>No story</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
     <select id="go" aria-label="Go to a ship or plane"></select>
     <button id="labels" class="push" title="Switch between names and symbols, names only, symbols only, and only from far away">Labels: both</button><button id="about">About</button></div>
 </footer>
 <div id="hint" role="status" hidden>Tap anywhere to bring the controls back</div>
 <dialog id="info" aria-label="About this version">
   <h2>What you’re looking at</h2>
-  <p>A first version in plain shapes. Ships, planes and distances are at true scale, and everything moves in real time, except one sped-up moment in the story. Story pace skips the quiet stretches. Real time plays the whole hour with nothing skipped. From far away, symbols stand in for ships and planes too small to see.</p>
+  <p>A first version in plain shapes. Ships, planes and distances are at true scale. The story comes in three lengths. “Story” has the main lines, “Full story” adds more detail, and both skip the quiet stretches. “Real time” has every line and plays the whole hour with nothing skipped. Two moments in the story are sped up, and say so. From far away, symbols stand in for ships and planes too small to see.</p>
   <h3>Getting around</h3>
   <p>The story keeps going while you look around. Drag to swing the view and scroll or pinch to zoom: the camera still follows the story. To leave its path, tap a ship, plane or symbol to follow it, or drag with the right button or two fingers to slide away. The words carry on, and one button takes you back to the story’s camera. Speeds of 5× and up turn the story off. On a keyboard: W A S D to move, Q and E for height, space to pause, L to change the labels.</p>
   <p>The Labels button steps through four views: both, names, symbols, and far only. In “both”, you see names up close, and symbols join them once the ships are too small to make out. Far only leaves just the scene when you’re close, with no captions, and the controls fade until you tap.</p>
@@ -77,6 +77,8 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
   <p>The pattern of the signal lamps’ flashes. The shapes and tops of the clouds, and the leftover swell: one source calls the sea “somewhat rough”, another calm. The positions of seven destroyers, shown with dashed symbols: the sources say only that they spread out as far as 20 km from the carriers. Also the fleet keeping the same formation all hour, how planes closed up and their exact places in the air, where each patrol went, the patrol routes of the floatplanes, and the minute <i>Haruna</i>’s plane left.</p>
   <h3>The rest of the fleet, and the routes</h3>
   <p>Positions of the other Japanese forces are worked out from recorded positions, courses and speeds, and could be off by 50 miles or more. Solid lines are recorded routes. Dotted lines join the few points that are known. Dashed arrows are planned courses. The force sent to the Aleutians, far to the north, isn’t shown.</p>
+  <h3>The searches</h3>
+  <p>The dashed red lines are the Japanese search plan, from Nagumo’s report, and they turn solid as each plane flies. The American flying boats follow the plan in the 1948 study, a half circle to the west; another account has them all around the island. How far each plane has flown is worked out from its speed. The directions of <i>Yorktown</i>’s ten planes are invented, and so is the minute the B-17s left.</p>
   <h3>Submarines</h3>
   <p>There were no Japanese submarines with the carriers. Two lines of them waited far to the east, and one boat, I-168, watched Midway. The lines come from the Japanese orders. The even spacing is inferred and I-168’s exact place is invented. Choose “The whole operation” under Go to.</p>
   <h3>Left out for now</h3>

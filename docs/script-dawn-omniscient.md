@@ -1,6 +1,6 @@
-# Script, omniscient: chapter 1, dawn (draft)
+# Script, omniscient: chapter 1, dawn
 
-December 31, 2026. First draft, written by Claude to the plan in `project-summary.md` ("The script plan"). **Not approved.** It does not replace `narration-dawn.md`, which the build still plays; nothing in `src/` has changed.
+December 31, 2026. Written by Claude to the plan in `project-summary.md` ("The script plan"). **Approved by Mario on December 31, 2026, with fixes to 2.2, 2.3, 8.6, 8.7 and 15.1, which are made here.** Built the same day: the subtitles use it word for word, and it replaces `narration-dawn.md`.
 
 How to read it:
 
@@ -9,7 +9,7 @@ How to read it:
 - The basis is given under each part, with the same source letters and ratings as `timeline-dawn.md`. Page numbers for [P] are PDF pages. For [P]'s chapters 1 to 3 we only know the chapter, not the page.
 - Lines kept word for word from the approved script are marked *(kept)*.
 
-Length, by the build's present subtitle formula and counting words only: the core is 67 lines, 856 words, about 9.6 minutes. With silences and camera moves, expect 11 to 12. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 31 lines, 550 words, about 6 minutes.
+Length, by the build's present subtitle formula and counting words only: the core is 69 lines, 896 words, about 10.0 minutes. As built, with silences and camera moves, the short version runs 14.2 minutes and the full one 20.3. That is over the first target of 8 to 10 minutes; Mario chose to keep it at this length (December 31, 2026). For comparison, the approved script is 61 lines, 771 words, 8.7 minutes of words. The extras add 29 lines, 513 words, about 5.5 minutes.
 
 ## 1. Four in the morning
 *4:00. Close beside Akagi, in moonlight.*
@@ -33,9 +33,9 @@ Documented: the order to stations, the two sightings and the doubt about them (N
 
 > **2.1 C** They are nearly three hundred miles from Midway, a small American base in the middle of the Pacific. *(kept)*
 >
-> **2.2 C** Six months ago, these carriers attacked Pearl Harbor. Since then they have fought from Hawaii to Ceylon.
+> **2.2 C** Six months ago, these carriers attacked Pearl Harbor. Since then they have fought as far away as Australia.
 >
-> **2.3 C** But the American carriers were not in Pearl Harbor that day. They are still at sea.
+> **2.3 C** But the American carriers were not in Pearl Harbor that day. Most of them are still afloat.
 >
 > **2.4 C** Admiral Yamamoto, who commands the Japanese fleet, wants them destroyed.
 >
@@ -51,7 +51,7 @@ Documented: the order to stations, the two sightings and the doubt about them (N
 >
 > **2.10 E** These four left Japan nine days ago, and crossed part of the ocean in thick fog.
 
-Documented: the position (N). Reported, all from [P] chapters 1 and 2: Pearl Harbor and Ceylon, that the carriers escaped Pearl Harbor, Yamamoto's aim and his reason for choosing Midway, the planners' objections, the threat to resign, the two carriers lost to the Coral Sea. The voyage and the fog are documented (B, N). 2.6 simplifies: the island was also to be held as an outpost, not only used as bait.
+Documented: the position (N). Reported, all from [P] chapters 1 and 2: Pearl Harbor, that the carriers escaped Pearl Harbor, Yamamoto's aim and his reason for choosing Midway, the planners' objections, the threat to resign, the two carriers lost to the Coral Sea. The voyage and the fog are documented (B, N). Australia is the raid on Darwin on February 19, 1942, which all four carriers took part in (W, on *Kaga*); *Kaga* missed the Ceylon raid. "Most" in 2.3 is because *Lexington* had been sunk in the Coral Sea (P). 2.6 simplifies: the island was also to be held as an outpost, not only used as bait.
 
 ## 3. The rest of the fleet
 *Higher. The other Japanese forces appear.*
@@ -153,9 +153,9 @@ As approved. Added: no radar (P 189 to 190), reported.
 >
 > **8.5 C** None of it can be hurried. Later this morning, that will matter.
 >
-> **8.6 E** The fighter is the Zero. One man, two cannons, two machine guns. Its job is to get the bombers to Midway and back.
+> **8.6 C** The fighter is the Zero. One man, two cannons, two machine guns. Its job is to get the bombers to Midway and back.
 >
-> **8.7 E** Behind them on Akagi and Kaga are dive bombers, with two men in each.
+> **8.7 C** Behind them on Akagi and Kaga are dive bombers, with two men in each.
 >
 > **8.8 E** They dive almost straight down at a target, and let go of a single bomb of about five hundred pounds. *(kept)*
 >
@@ -171,7 +171,7 @@ As approved. Added: no radar (P 189 to 190), reported.
 
 > **8.13 C** Lieutenant Shirane is first. *(kept)*
 
-Reported: nearly two hours (P 178); hangars, elevators and handlers (P 168, 170); warm-up only on deck, at least fifteen minutes (P 173 to 174); Fuchida and Genda (P 175, 178; we haven't seen what these scenes rest on). That Fuchida led the Pearl Harbor attack is general knowledge, not yet sourced. Inferred: the reason for the order on deck (P 180). 8.5 points ahead to the rearming at 7:15 and the launch that never comes; the wording must be checked against chapter 3 once it is researched.
+Reported: nearly two hours (P 178); hangars, elevators and handlers (P 168, 170); warm-up only on deck, at least fifteen minutes (P 173 to 174); Fuchida and Genda (P 175, 178; we haven't seen what these scenes rest on). That Fuchida led the first wave at Pearl Harbor, and was recovering from appendicitis surgery, is also in W. Inferred: the reason for the order on deck (P 180). 8.5 points ahead to the rearming at 7:15 and the launch that never comes; the wording must be checked against chapter 3 once it is researched.
 
 ## 9. Into the air
 *4:26. Beside Shirane's fighter as it climbs and turns.*
@@ -264,7 +264,7 @@ Reported: torpedoes being fitted after the strike left, the reserve below at all
 ## 15. Who finds whom
 *4:55. The map: Midway, both fleets, the search planes of both sides.*
 
-> **15.1 C** By now the American flying boats are forty minutes out from Midway, spreading across the ocean to the west and north.
+> **15.1 C** By now the American flying boats are forty minutes out from Midway, spreading out over the ocean.
 >
 > **15.2 C** Both sides are searching. Neither has found the other.
 >
@@ -272,7 +272,7 @@ Reported: torpedoes being fitted after the strike left, the reserve below at all
 >
 > **15.4 E** Fifteen heavy bombers have left Midway too, bound for the troop convoy. They can be turned north the moment the carriers are found.
 
-Documented: the flying boats, searching the arc from 200° round to 020° (B, P, S). Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.3 waits on chapter 2.
+Documented: the flying boats (B, P, S). The sources disagree on where they searched: all around the island (P 186), or a half circle from 200 to 020 degrees, roughly the western side, as planned (B). The line takes neither side. Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.3 waits on chapter 2.
 
 ## 16. Tone
 *5:00. Tone's catapult, at sunrise.*
@@ -299,12 +299,11 @@ As approved. Added: the possible causes, and that Nagumo apparently wasn't told 
 
 - **New:** why they are here (part 2), the two jobs (part 4), the Americans at dawn (parts 6 and 15), how slow a deck is (8.3 to 8.5), the size of the search (12.2), what a second strike would cost (14.3).
 - **Mario's waiting notes:** 1.3 says *Akagi* is the flagship with Nagumo aboard; 2.4 and 3.2 say who Yamamoto is.
-- **Moved to extras:** the aircraft types, guns and bomb weights that Mario asked for in the old parts 4 to 6; the breakdown by type; which way each group circled.
+- **Moved to extras:** some of the detail on the aircraft that Mario asked for in the old parts 4 to 6 (8.6 and 8.7, on the Zero and the dive bomber, are back in the core); the breakdown by type; which way each group circled.
 - **Dropped:** "And it is already awake" and the flying boats from the old 10.3 and 10.4, now told in parts 6 and 15.
 
 ## To check before this is final
 
-- **Fuchida as leader at Pearl Harbor** (8.10): not yet sourced.
 - **The scenes on *Akagi*'s bridge** (8.11): [P]'s endnotes not seen.
 - **Page numbers for [P] chapters 1 to 3:** only the chapter is known.
 - **Lines that point ahead** (8.5, 12.5, 14.3, 15.3, 16.5 to 16.6): each depends on a later chapter that isn't researched yet.

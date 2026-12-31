@@ -1,8 +1,8 @@
 // Checks the movement against the timeline: launch times, counts, speeds, no jumps.
 import { places, planes, units, ships, planeEN, airborne, fleet, pose } from '../src/sim.js';
 import { readFileSync } from 'node:fs';
-import { STORY, REAL } from '../src/story.js';
-const SHOTS = STORY.shots, LENGTH = STORY.length;
+import { SHORT, LONG, REAL } from '../src/story.js';
+const SHOTS = LONG.shots;
 import { WEATHER, cloudNoise } from '../src/weather.js';
 import { at, DEPART, START, END } from '../src/data.js';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) bad++; };
@@ -36,13 +36,19 @@ const { N, d } = cloudNoise(); let c = 0; for (let i = 0; i < N * N; i++) if (d[
 ok(Math.abs(c / N / N - .8) < .02, `cloud covers ${(c / N / N * 100).toFixed(0)}% of the sky over the fleet (reported: eight-tenths)`);
 ok(WEATHER.base[1] + WEATHER.thick < 2000, 'the lowest fighter patrol, at 2,000 m, is above the cloud tops');
 const long = SHOTS.flatMap(s => s.lines).filter(l => l.length > 125); ok(!long.length, `no subtitle is too long to read (${SHOTS.flatMap(s => s.lines).filter(l => l.length).length} lines)`);
-for (const [i, id] of [['akagi-f-0', 'Shirane'], ['hiryu-b-0', 'Tomonaga'], ['chikuma-1', 'Chikuma No. 1'], ['tone-4', 'Tone No. 4']]) {
-  const L = planes.find(p => p.id === i).launch, s = SHOTS.find(s => L >= s.t && L < s.t + s.dur * (s.rate ?? 1) && !s.rate && !/^(fleet|groups)$/.test(s.look)); ok(!!s, `the story is watching when ${id} leaves (shot ${SHOTS.indexOf(s) + 1})`); }
-const plain = s => s.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), script = readFileSync(new URL('../docs/narration-dawn.md', import.meta.url), 'utf8');
-ok(plain(script.split('\n').filter(l => l.startsWith('>')).map(l => l.slice(1).replace(/\*\*/g, '')).join(' ')) === plain(SHOTS.flatMap(s => s.lines.map((l, i) => l.length ? s.ids[i] + ' ' + l : '')).join(' ')), 'the subtitles match the script, words and numbers');
-ok(SHOTS.every((s, i) => !i || s.t >= SHOTS[i - 1].t + SHOTS[i - 1].dur * (SHOTS[i - 1].rate ?? 1) - .01), 'the story never runs backwards');
+for (const V of [SHORT, LONG]) for (const [i, id] of [['akagi-f-0', 'Shirane'], ['hiryu-b-0', 'Tomonaga'], ['chikuma-1', 'Chikuma No. 1'], ['tone-4', 'Tone No. 4']]) {
+  const L = planes.find(p => p.id === i).launch, s = V.shots.find(s => L >= s.t && L < s.t + s.dur * (s.rate ?? 1) && !s.rate && !/^(fleet|groups)$/.test(s.look)); ok(!!s, `the story is watching when ${id} leaves (${V === SHORT ? 'short' : 'full'}, shot ${V.shots.indexOf(s) + 1})`); }
+{ // every line, its number and its core or extra mark, against the script
+  const plain = s => s.replace(/’/g, "'").replace(/\s+/g, ' ').trim(), text = readFileSync(new URL('../docs/script-dawn-omniscient.md', import.meta.url), 'utf8');
+  const script = [...text.matchAll(/^> \*\*(\d+\.\d+) ([CE])\*\* (.*)$/gm)].map(m => [m[1], m[2], plain(m[3].replace(/ \*\([^)]*\)\*$/, ''))]);
+  const told = V => { const r = {}; for (const s of V.shots) s.ids.forEach((id, i) => { if (id) r[id] = plain((r[id] ?? '') + ' ' + s.lines[i]); }); return JSON.stringify(Object.entries(r)); };
+  const want = f => JSON.stringify(script.filter(f).map(([id, , l]) => [id, l]));
+  ok(script.length === 98 && told(LONG) === want(() => true), `the full story matches the script (${script.length} lines)`);
+  ok(told(SHORT) === want(l => l[1] === 'C'), `the short one is exactly its ${script.filter(l => l[1] === 'C').length} core lines`);
+  ok(told(REAL) === want(l => l[0] !== '13.3'), 'real time has every line except the one about sped-up time'); }
+for (const V of [SHORT, LONG]) ok(V.shots.every((s, i, a) => !i || s.t >= a[i - 1].t + a[i - 1].dur * (a[i - 1].rate ?? 1) - .01), 'the story never runs backwards');
 ok(REAL.shots.every((s, i) => !s.rate && Math.abs(s.t - (i ? REAL.shots[i - 1].t + REAL.shots[i - 1].dur : START)) < .01) && Math.abs(REAL.length - (END - START)) < .01, `the real-time version skips nothing and never speeds up (${REAL.shots.length} shots, ${(REAL.length / 60).toFixed(0)} minutes)`);
-ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => p.id === s.look).launch <= s.t + 15), 'quiet shots of a plane start once it is leaving or in the air'); console.log(`      the story lasts ${(LENGTH / 60).toFixed(1)} minutes`);
+ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => p.id === s.look).launch <= s.t + 15), 'quiet shots of a plane start once it is leaving or in the air'); console.log(`      the story lasts ${(SHORT.length / 60).toFixed(1)} minutes, the full one ${(LONG.length / 60).toFixed(1)}`);
 { const subs = places.filter(p => p.sub), us = places.find(p => p.id === 'us'), mid = places.find(p => p.id === 'midway'), nm = (a, b) => Math.hypot(a.e - b.e, a.n - b.n) / 1852, near = Math.min(...subs.map(s => Math.hypot(s.e, s.n) / 1852));
   ok(subs.length === 12 && near > 200, `12 submarines, none within ${Math.floor(near / 10) * 10} nm of the carriers`);
   ok(nm(subs[0], mid) < 30, `I-168 is ${nm(subs[0], mid).toFixed(0)} nm from Midway`);
@@ -50,5 +56,5 @@ ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => 
 { const nm = id => { const p = places.find(p => p.id === id); return Math.hypot(p.e, p.n) / 1852; }, S = Object.fromEntries(places.map(p => [p.id, p]));
   ok(Math.abs(nm('main') - 542) < 15, `Yamamoto is ${nm('main').toFixed(0)} nm from the carriers (Bates: 542)`);
   ok(Math.hypot(S.guard.e - S.mines.e, S.guard.n - S.mines.n) / 1609 < 1000, 'the fleet spreads across nearly a thousand miles');
-  for (const T of [STORY, REAL]) ok(['main', 'convoy', 'subs', 'us', 'route-carriers'].every(w => T.seen(w, 0) === 0 && T.seen(w, T.length) === 1), 'the map holds each force back, then shows it'); }
+  for (const T of [SHORT, LONG, REAL]) ok(['main', 'convoy', 'subs', 'us', 'route-carriers', 'pby', 'sbd', 'b17', 'past'].every(w => T.seen(w, 0) === 0 && T.seen(w, T.length) === 1), 'the map holds each force back, then shows it'); }
 process.exit(bad ? 1 : 0);

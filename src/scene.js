@@ -232,8 +232,8 @@ for (const s of ships) {
     const L = LAUNCHES.find(l => l.ship === s.id), pts = new THREE.Points(q, inAir(new THREE.PointsMaterial({ size: .7, vertexColors: true, transparent: true, depthWrite: false }), true));
     pts.userData = { on: at(4, 22), off: L.t + LAUNCH_SPAN + 60 }; deckLights.push(pts); g.add(pts);
   }
-  if (s.deck) { // the signal lamp by the bridge: use reported (P 173, 177), flashes invented
-    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([s.island * (s.deck[1] / 2 + 1.5), s.deck[2] + 15, -s.deck[0] * .1], 3));
+  if (s.deck) { // the signal lamp, on the front of the bridge: use reported (P 173, 177), flashes invented
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([s.island * (s.deck[1] / 2 + 1.5), s.deck[2] + 14.5, -s.deck[0] * (s.island < 0 ? .02 : .2) - 5], 3));
     const m = new THREE.Points(q, inAir(new THREE.PointsMaterial({ color: '#fff3d0', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false }), true)); m.frustumCulled = false; lamps.push(m); g.add(m);
   }
   scene.add(g); shipMesh.set(s, g);

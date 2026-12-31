@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { scene, update, renderClouds, resizeClouds, setPixels } from './scene.js';
 import { find, fleet, pose, ships, planes, airborne, TYPES } from './sim.js';
 import * as sym from './symbols.js';
-import { STORY, REAL } from './story.js';
+import { SHORT, LONG, REAL } from './story.js';
 import { START, END, EVENTS, KNOT, at } from './data.js';
 
 let last = {}; const $ = id => document.getElementById(id), D = Math.PI / 180, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -11,7 +11,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, p
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 3e7);
 
 // ---- State ---------------------------------------------------------------
-let path = STORY; // which version of the story: STORY skips ahead, REAL plays the whole hour
+let path = SHORT; // which version of the story: SHORT has the core lines, LONG all of them, REAL plays the whole hour
 // mode: 'story' = the story's own camera, 'loose' = the story keeps playing while the viewer flies anywhere,
 // 'free' = no story, just the clock.
 let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = START, labels = 0, clean = false, blend = null;
@@ -50,12 +50,13 @@ function storyView(t) {
   let d = Array.isArray(s.dist) ? Math.exp(lerp(Math.log(s.dist[0]), Math.log(s.dist[1]), k)) : s.dist;
   const f = !s.from ? 1 : Math.abs(Math.log(s.dist[1] / s.dist[0])) < 1 ? k : (d - s.dist[0]) / (s.dist[1] - s.dist[0]); // slide across in step with the zoom
   if (s.from) lookAt(s.from, t, A); const h = lookAt(s.look, t, target); if (s.from) target.lerpVectors(A, target, f);
-  if (d > 5000) d *= Math.min(wide * (s.wide ? 1.25 : 1), s.wide ?? 2.3); else d *= Math.min(wide, 1.35);
+  const back = (dist, w) => dist > 5000 ? Math.min(wide * (w ? 1.25 : 1), w ?? 2.3) : Math.min(wide, 1.35); // stand further back on a narrow screen
+  d *= s.from ? lerp(back(s.dist[0], s.wasWide), back(s.dist[1], s.wide), k) : back(d, s.wide);
   if (s !== lastShot) { // a new subject starts from the story's own angle: at once after a cut, gently in a move
     if (lastShot && String(s.look) !== String(lastShot.look)) { if (s.from) nudge.easing = true; else Object.assign(nudge, { yaw: 0, pitch: 0, zoom: 1, easing: false }); } lastShot = s;
   }
   const o = typeof s.look === 'string' && !/^(fleet|groups)$|\*$/.test(s.look) ? find(s.look) : null, least = Math.min(d, o ? o.len * .9 : 300);
-  nudge.zoom = clamp(nudge.zoom, least / d, 1.2e7 / d); const pitch = mix(s.pitch, k); nudge.pitch = clamp(nudge.pitch, -4 - pitch, 89 - pitch);
+  nudge.zoom = clamp(nudge.zoom, least / d, Math.max(1, 1.2e7 / d)); const pitch = mix(s.pitch, k); nudge.pitch = clamp(nudge.pitch, -4 - pitch, 89 - pitch);
   return { x: target.x, y: target.y, z: target.z, yaw: mix(s.yaw, k) + (s.rel ? h : 0) + nudge.yaw, pitch: pitch + nudge.pitch, dist: d * nudge.zoom };
 }
 function freeView(t) {
@@ -118,7 +119,7 @@ function frame(ms) {
   }
   place(v); mapView(dt); const s = telling() && !title ? path.shotAt(story) : null, on = labels === 0 || labels === 3;
   update(clock, camera, v.dist, ms / 1000, map); renderClouds(renderer); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'story' ? null : cam.on, { map, names: on || labels === 1 ? 1 : 0, symbols: on || labels === 2 ? 1 : 0, near: labels < 2 ? 1 : 0, bare: title, seen: mode === 'story' ? w => path.seen(w, story) : () => 1, words: s && !clean ? words() : null }); tick();
+  sym.draw(clock, camera, mode === 'story' ? null : cam.on, { map, names: on || labels === 1 ? 1 : 0, symbols: on || labels === 2 ? 1 : 0, near: labels < 2 ? 1 : 0, bare: title, seen: mode === 'story' ? w => path.seen(w, story) : () => 1, words: s && !clean ? words() : null, plan: s?.search ? clamp((story - s.at) / 2, 0, 1) : 0 }); tick();
 }
 
 // Names or map? Once the nearest ship would look shorter than `symbolsAt` pixels, the view turns into a
@@ -183,10 +184,11 @@ const jump = t => { if (telling()) { story = clamp(path.storyAtClock(t), 0, path
 $('bar').oninput = e => { jump(+e.target.value); ui(); };
 $('rate').onchange = e => {
   const v = e.target.value; $('start').hidden = true; playing = true;
-  if (v === 'story') { usePath(STORY); if (!telling()) rejoin(path.storyAtClock(clock), true); }
+  if (v === 'story' || v === 'long') { usePath(v === 'long' ? LONG : SHORT); if (!telling()) rejoin(path.storyAtClock(clock), true); }
   else if (v === '1') { usePath(REAL); if (!telling()) rejoin(path.storyAtClock(clock), true); } else { silence(); rate = +v; } ui();
 };
-$('beginReal').onclick = () => { path = REAL; toggle(); };
+$('beginReal').onclick = () => { path = REAL; toggle(); }; $('beginLong').onclick = () => { path = LONG; toggle(); };
+for (const [id, p, l] of [['begin', SHORT, 'Play the story'], ['beginLong', LONG, 'Play the full story']]) $(id).textContent = `${l} (${Math.round(p.length / 60)} minutes)`;
 $('tune').oninput = e => { symbolsAt = +e.target.value; put('tuned', symbolsAt); };
 // One button, four views: 0 names up close and symbols with names on the map, 1 names only,
 // 2 symbols only (on the map), 3 just the scene, with symbols and names on the map. In the last one the controls fade away too, and a tap brings them back.
@@ -223,7 +225,7 @@ $('marks').onclick = e => { const t = e.target.dataset.t; if (t) { jump(Math.max
 function ui() {
   const free = mode !== 'story', off = !telling(); document.body.dataset.mode = mode;
   $('left').textContent = !off ? 'Back to the story’s camera' : ended() ? 'Watch again' : 'Tell the story from here'; $('now').hidden = !off || ended() || leftAt < 1;
-  $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = off ? (rate === 1 ? 'off' : rate) : path.whole ? 1 : 'story'; $('dev').hidden = clean || !$('start').hidden;
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = off ? (rate === 1 ? 'off' : rate) : path.whole ? 1 : path === LONG ? 'long' : 'story'; $('dev').hidden = clean || !$('start').hidden;
   document.body.classList.toggle('clean', clean); $('labels').textContent = VIEWS[labels]; $('caption').hidden = off || labels === 3 || !$('start').hidden; $('who').hidden = !free || labels === 3;
 }
 const put = (id, s) => { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } };
@@ -238,5 +240,5 @@ function tick() {
   if (o.invented) d += ', position invented. Her name isn’t known either';
   put('detail', d);
 }
-window.fog = { lock() { lock = true; quality = 0; resize(); }, get quality() { return quality; }, seek(s) { mode = 'story'; blend = null; calmDown(); story = s; clock = path.clockAt(s); playing = false; $('start').hidden = true; ui(); }, get mode() { return mode; }, get nudge() { return nudge; }, look(o, t) { silence(); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, real(on) { path = on ? REAL : STORY; }, set symbolsAt(n) { symbolsAt = n; }, set labels(n) { labels = n; ui(); } };
+window.fog = { lock() { lock = true; quality = 0; resize(); }, get quality() { return quality; }, seek(s) { mode = 'story'; blend = null; calmDown(); story = s; clock = path.clockAt(s); playing = false; $('start').hidden = true; ui(); }, get mode() { return mode; }, get nudge() { return nudge; }, look(o, t) { silence(); blend = null; clock = t; playing = false; $('start').hidden = true; Object.assign(cam, { on: null }, o, o.on ? { on: find(o.on) } : {}); ui(); }, real(on) { path = on ? REAL : SHORT; }, use(v) { path = { SHORT, LONG, REAL }[v]; }, get path() { return path; }, set symbolsAt(n) { symbolsAt = n; }, set labels(n) { labels = n; ui(); } };
 ui(); requestAnimationFrame(frame);

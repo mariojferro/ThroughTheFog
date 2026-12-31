@@ -1,5 +1,7 @@
 # Narration: the start of June 4, 1942
 
+**Replaced on December 31, 2026, by `script-dawn-omniscient.md`.** Kept for reference; the build no longer plays it.
+
 December 31, 2026. God's eye view. Written by Claude. Mario approved the first version; parts 4 to 10 were then rewritten from his notes, to say more about the planes, and await his review. Shown as subtitles; no voice-over for now.
 
 Every line is checked against `timeline-dawn.md`; the basis is given under each part. Source letters are explained there. Distances are in ordinary (statute) miles, because most listeners don't know nautical ones. Each subtitle has a number, the same one shown on screen during development. "Silence" is deliberate: the picture and the engines carry it.

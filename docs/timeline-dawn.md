@@ -75,8 +75,8 @@ Outside the scene, but useful to a God's eye narrator.
 | Time | Event | Rating | Source | Who knew |
 |---|---|---|---|---|
 | 3:50 to 4:00 | Midway sends up fighters to cover its own takeoffs. | Documented; P says 3:50, B 3:55, S 4:00 | B, P 186, S | US |
-| about 4:15 | Midway sends out its flying boats to search. | Documented; B, P and S say 22, other accounts 11 | B, P 186, S | US |
-| after 4:15 | 15 B-17 bombers leave Midway to attack the invasion convoy again. | Reported | P 186 | US |
+| about 4:15 | Midway sends out its flying boats to search. The scene follows B's plan: 22 lines across the half circle from 200° to 020°, at about 100 knots. P has them searching all around the island. | Documented; B, P and S say 22, other accounts 11 | B, P 186, S | US |
+| after 4:15 | 15 B-17 bombers leave Midway to attack the invasion convoy again. The scene has them leave at 4:20 at 150 knots; both are inferred. | Reported; B says 16, "immediately" after the flying boats | P 186, B | US |
 | 4:20 | *Yorktown* sends up fighters to patrol; P and S say six. *Enterprise* and *Hornet*, ten miles south, send up none and wait with their strike planes on deck. | Documented; details reported | C, P 187, S | US |
 | 4:30 | The American carriers are 215 nautical miles away, bearing 83°. | Documented | B | Japan didn't know they were there; the US didn't know where Nagumo was |
 | 4:31 | *Yorktown* launches 10 aircraft to search. | Documented; C and P say 4:20 | B, C, P 186 | US |
