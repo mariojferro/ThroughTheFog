@@ -76,7 +76,7 @@ Bomb hits and evasive turns apply to the later 10:00 piece.
 
 - American action reports.
 - Nagumo's official report, translated by the US Navy after the war.
-- *Shattered Sword* by Jonathan Parshall and Anthony Tully, the standard modern work using Japanese records. It is under copyright, so a copy is needed. It argues against the popular story that the Japanese decks were packed with planes about to launch when the bombs fell.
+- *Shattered Sword* by Jonathan Parshall and Anthony Tully, the standard modern work using Japanese records. Read for the start of June 4. It is under copyright, so only facts in our own words, with page numbers, go in this project. It argues against the popular story that the Japanese decks were packed with planes about to launch when the bombs fell.
 
 Nagumo's report is online and has been read for the start of June 4; see `timeline-dawn.md`. The American action reports are not yet checked. Other facts about the battle in this summary are from memory and should be confirmed against these sources.
 

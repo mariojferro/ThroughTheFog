@@ -4,7 +4,7 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 ## Where things stand
 
-December 29, 2026: research stage. Mario has approved researching the first piece: Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. A first-draft timeline exists. There is no code. Don't start building until Mario says so.
+December 31, 2026: research stage. Mario has approved researching the first piece: Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, now checked against *Shattered Sword*; the main ships are placed. There is no code. Don't start building until Mario says so.
 
 **Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including three.js and the order of work.
 
