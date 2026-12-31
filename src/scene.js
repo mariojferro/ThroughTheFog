@@ -215,7 +215,7 @@ function wake(s) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
   const m = new THREE.Mesh(g, wakeMat); m.position.y = .2; m.renderOrder = -5; return m;
 }
-const shipMesh = new Map(), deckLights = [];
+const shipMesh = new Map(), deckLights = [], lamps = [];
 for (const s of ships) {
   const g = new THREE.Group(); g.add(new THREE.Mesh(mergeGeometries(s.deck ? carrier(s) : warship(s)), solid), wake(s));
   if (s.deck) { // white along the centre and edges, red at the stern
@@ -225,6 +225,10 @@ for (const s of ships) {
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     const L = LAUNCHES.find(l => l.ship === s.id), pts = new THREE.Points(q, inAir(new THREE.PointsMaterial({ size: .7, vertexColors: true, transparent: true, depthWrite: false }), true));
     pts.userData = { on: at(4, 22), off: L.t + LAUNCH_SPAN + 60 }; deckLights.push(pts); g.add(pts);
+  }
+  if (s.deck) { // the signal lamp by the bridge: use reported (P 173, 177), flashes invented
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([s.island * (s.deck[1] / 2 + 1.5), s.deck[2] + 15, -s.deck[0] * .1], 3));
+    const m = new THREE.Points(q, inAir(new THREE.PointsMaterial({ color: '#fff3d0', size: 3, sizeAttenuation: false, transparent: true, depthWrite: false }), true)); m.frustumCulled = false; lamps.push(m); g.add(m);
   }
   scene.add(g); shipMesh.set(s, g);
 }
@@ -268,6 +272,8 @@ export function update(t, camera, dist, sec, chart = 1) { // chart: strength of 
   sun.target.updateMatrixWorld();
   const near = dist < 90000;
   for (const [s, g] of shipMesh) { g.visible = near; if (near) { pose(s, t, P); g.position.set(P.x, 0, P.z); g.rotation.y = -P.heading; } }
+  lamps.forEach((m, i) => { const k = Math.floor(t / .22), word = Math.floor(k / 64), r = n => { const x = Math.sin(n * 127.1 + i * 311.7) * 43758.5; return x - Math.floor(x); };
+    m.visible = near && t < at(4, 26) && r(word) < .7 && r(k * 1.37) < .55; });
   for (const l of deckLights) { l.visible = near && t > l.userData.on && t < l.userData.off; }
   for (const { list, m } of Object.values(fleetOf)) { m.visible = near; if (!near) continue;
     list.forEach((p, i) => { pose(p, t, P); E.set(P.pitch, -P.heading, -P.bank); M.compose(V.set(P.x, P.y + 1.6, P.z), Q.setFromEuler(E), ONE); m.setMatrixAt(i, M); });

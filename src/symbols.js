@@ -54,7 +54,7 @@ function text(s, y, a, sel, small) {
 }
 const far = m => m > 60000 ? `${Math.round(m / 1852)} nautical miles` : m > 950 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`;
 
-export function draw(t, camera, selected, strength, names, bare) {
+export function draw(t, camera, selected, strength, names, bare, hide, words) { // words: [x, y, w, h] kept clear for the subtitles
   K = strength;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); hits = []; taken.length = 0; if (bare) return;
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360), list = [], a = {}, b = {};
@@ -79,12 +79,13 @@ export function draw(t, camera, selected, strength, names, bare) {
   }
   if (merge > 0) { const p = project(camera, q.x, 0, q.z, a); if (p) list.push({ o: ships[0], x: p.x, y: p.y, depth: p.depth, px: 0, big: true, glyph: 'carrier', name: 'Japanese carrier force', sub: '4 carriers, 16 escorts', rank: 0, alpha: merge }); }
   if (t > DEPART + 90 && fleetPx < 260) { const r = add(units.find(u => u.id === 'hiryu-b'), 0, { air: true, big: true, glyph: 'bomb', name: 'Midway strike', sub: '108 aircraft', rank: 1, alpha: 1 }); }
-  for (const p of places) add(p, 0, { side: p.id === 'us' ? 'us' : 'us', glyph: p.id === 'us' ? 'carrier' : 'island', name: p.name, sub: p.note, rank: 1, alpha: clamp((1.6 - fleetPx / 60), 0, 1), dir0: 1 });
+  for (const p of places) if (p.id !== hide) add(p, 0, { side: p.id === 'us' ? 'us' : 'us', glyph: p.id === 'us' ? 'carrier' : 'island', name: p.name, sub: p.note, rank: 1, alpha: clamp((1.6 - fleetPx / 60), 0, 1), dir0: 1 });
 
   list.sort((x, y) => (y.big ? 1 : 0) - (x.big ? 1 : 0) || (x.o === selected ? -1 : y.o === selected ? 1 : 0) || x.rank - y.rank || x.depth - y.depth);
-  const drawn = [];
+  const drawn = []; if (words) taken.push(words);
   for (const s of list) {
     if (s.o.kind === 'place') s.dir = null;
+    if (words && s.o.kind !== 'place' && !s.big && !free(s.x - 17, s.y - 14, 34, 28)) continue;
     const sel = s.o === selected || (selected?.unit && s.o === selected.unit), fade = clamp((46 - s.px) / 24, 0, 1) * s.alpha;
     if (s.o.kind === 'unit' && s.px > 9) { continue; }
     if (fade > .02) {

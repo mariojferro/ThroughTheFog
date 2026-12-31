@@ -1,6 +1,6 @@
 # Narration: the start of June 4, 1942
 
-First draft, December 31, 2026. God's eye view. Written by Claude for Mario to shape; nothing here is agreed or recorded yet.
+December 31, 2026. God's eye view. Written by Claude, approved by Mario. Shown as subtitles; no voice-over for now.
 
 Every line is checked against `timeline-dawn.md`; the basis is given under each part. Source letters are explained there. Distances are in ordinary (statute) miles, because most listeners don't know nautical ones. "Silence" is deliberate: the picture and the engines carry it.
 

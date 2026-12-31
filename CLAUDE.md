@@ -6,7 +6,7 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs, smoothly on Mario's device. Mario has reviewed it and likes it.
 
-Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. The plain models are good as they are: get everything else historically right before making them detailed. Sea, sky and clouds came first; narration is next. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene. In the clean view, symbols and names come back when zoomed out too far to see the ships.
+Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. The plain models are good as they are: get everything else historically right before making them detailed. Sea, sky and clouds came first, then the narration script, which Mario approved. It plays as subtitles; no voice-over for now. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene. In the clean view, symbols and names come back when zoomed out too far to see the ships.
 
 **Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including the order of work, the look, and the wording of the captions.
 
@@ -19,13 +19,13 @@ Decided by Mario: true scale for ships, planes and distances, with unit symbols 
 
 - `docs/project-summary.md`: the idea, the suggested approach, sources and open questions.
 - `docs/timeline-dawn.md`: the timeline for the first piece, with sources, ratings, conflicts and gaps.
-- `docs/narration-dawn.md`: the draft narration script for the first piece, with the basis for each part. Not agreed yet; the captions in `src/story.js` don't follow it yet.
+- `docs/narration-dawn.md`: the narration script for the first piece, approved by Mario, with the basis for each part. The subtitles in `src/story.js` use it word for word; change both together.
 - `docs/reference-montemayor.md`: notes on a three-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.
 
 - `src/data.js`: the history the scene plays: positions, launches, courses. Correct facts here and in the timeline together.
 - `src/weather.js`: cloud, sea, wind, visibility and moon, with sources.
 - `src/sim.js`: works out where everything is at any moment, straight from the clock. Nothing is simulated.
-- `src/story.js`: the guided path: shots, captions and their ratings.
+- `src/story.js`: the guided path: shots, subtitles and their ratings. Shots are timed so each launch falls inside its silence.
 - `src/scene.js`, `src/symbols.js`, `src/main.js`, `src/index.html`: the 3D shapes, the unit symbols, the camera and controls, the page.
 - `test/check.mjs`: checks launch times, counts, speeds and that nothing jumps.
 

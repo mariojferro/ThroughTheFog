@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { scene, update, renderClouds, resizeClouds, setPixels } from './scene.js';
 import { find, fleet, pose, ships, planes, airborne, TYPES } from './sim.js';
 import * as sym from './symbols.js';
-import { SHOTS, LENGTH, shotAt, clockAt, storyAtClock } from './story.js';
+import { SHOTS, LENGTH, shotAt, clockAt, lineAt, storyAtClock } from './story.js';
 import { START, END, EVENTS, KNOT, at } from './data.js';
 
 const $ = id => document.getElementById(id), D = Math.PI / 180, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -38,8 +38,9 @@ const smooth = k => k * k * (3 - 2 * k);
 const A = new THREE.Vector3();
 function storyView(t) {
   const s = shotAt(story), k = smooth(clamp((story - s.at) / s.dur, 0, 1)), wide = Math.max(1, 1.15 / camera.aspect);
-  const h = lookAt(s.look, t, target); if (s.from) { lookAt(s.from, t, A); target.lerpVectors(A, target, clamp(k * 1.6, 0, 1)); }
   let d = Array.isArray(s.dist) ? Math.exp(lerp(Math.log(s.dist[0]), Math.log(s.dist[1]), k)) : s.dist;
+  const f = s.from ? (d - s.dist[0]) / (s.dist[1] - s.dist[0]) : 1; // slide across in step with the zoom
+  if (s.from) lookAt(s.from, t, A); const h = lookAt(s.look, t, target); if (s.from) target.lerpVectors(A, target, f);
   if (d > 5000) d *= Math.min(wide, 2.3); else d *= Math.min(wide, 1.35);
   return { x: target.x, y: target.y, z: target.z, yaw: mix(s.yaw, k) + (s.rel ? h : 0), pitch: mix(s.pitch, k), dist: d };
 }
@@ -56,6 +57,9 @@ function place(v) {
   camera.near = clamp(Math.min(v.dist * .03, camera.position.y * .5), .4, 4000); camera.updateProjectionMatrix();
   camera.lookAt(v.x, v.y, v.z); camera.updateMatrixWorld(); view = v;
 }
+
+// The strip the subtitles use. A fixed height, so names don't flicker as lines come and go.
+function words() { const b = $('caption').getBoundingClientRect(), w = Math.min(680, innerWidth), h = innerWidth < 600 ? 125 : 85; return b.width ? [(innerWidth - w) / 2, b.bottom - h, w, h] : null; }
 
 // ---- Leaving and rejoining the story --------------------------------------
 function release(follow) {
@@ -92,7 +96,7 @@ function frame(ms) {
     if (blend.k >= 1) blend = null;
   }
   place(v); const strength = overlay(v.dist, dt); update(clock, camera, v.dist, ms / 1000, strength); renderClouds(renderer); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'free' ? cam.on : null, strength, labels !== 1, title); tick();
+  sym.draw(clock, camera, mode === 'free' ? cam.on : null, strength, labels !== 1, title, mode === 'story' ? shotAt(story).hide : null, mode === 'story' && !title && !clean ? words() : null); tick();
 }
 
 // How strongly to draw symbols, names and grid. In the clean view that's nothing up close,
@@ -166,7 +170,8 @@ function hideControls() {
 }
 function showControls() { clean = false; $('hint').hidden = true; ui(); hideSoon(); }
 for (const e of ['pointerdown', 'pointermove', 'input', 'focusin']) $('foot').addEventListener(e, () => hideSoon());
-$('left').onclick = () => rejoin(leftAt); $('now').onclick = () => rejoin(storyAtClock(clock));
+const ended = () => leftAt > LENGTH - 1;
+$('left').onclick = () => rejoin(ended() ? 0 : leftAt); $('now').onclick = () => rejoin(storyAtClock(clock));
 $('about').onclick = () => $('info').showModal(); $('close').onclick = () => $('info').close();
 const group = (l, a) => `<optgroup label="${l}">${a.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
 const lead = (id, what) => [id, `${find(id).name}, ${what}`];
@@ -186,6 +191,7 @@ $('marks').onclick = e => { const t = e.target.dataset.t; if (t) { release(); cl
 
 function ui() {
   const free = mode === 'free'; document.body.dataset.mode = mode;
+  $('left').textContent = ended() ? 'Watch again' : 'Back to where I left the story'; $('now').hidden = ended() && clock >= clockAt(LENGTH - .01) - 1;
   $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = rate;
   document.body.classList.toggle('clean', clean); $('labels').textContent = VIEWS[labels]; $('caption').hidden = free || labels === 2 || !$('start').hidden; $('who').hidden = !free || labels === 2;
 }
@@ -193,7 +199,7 @@ let last = {};
 const put = (id, s) => { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } };
 function tick() {
   put('clock', time(clock, true)); $('bar').value = clock; $('bar').style.setProperty('--p', (clock - START) / (END - START) * 100 + '%');
-  if (mode === 'story') { const s = shotAt(story); put('say', s.text); put('note', s.note ?? ''); return; }
+  if (mode === 'story') { const l = lineAt(story), s = shotAt(story); put('say', l); put('note', l ? (s.rate ? `Shown at ${s.rate} times speed. ` : '') + (s.note ?? '') : ''); return; }
   const o = cam.on; if (!o) { put('name', 'Free camera'); put('detail', 'Tap any ship, plane or symbol to follow it'); return; }
   put('name', o.name); let d = o.type ? TYPES[o.type]?.name ?? o.type[0].toUpperCase() + o.type.slice(1) : o.note ?? '';
   if (o.kind === 'plane') { pose(o, clock, P);
