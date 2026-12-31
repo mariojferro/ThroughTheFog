@@ -131,10 +131,11 @@ A first outline of the day, for structure only. Times after 5:00 are from memory
 | 9 | 15:00 to 17:10 | *Hiryu* is found and hit | 5 min |
 | 10 | After | The sinkings, the cancellation, the following days | 5 min |
 
-Open, suggested by Claude:
+- **The story never goes back in time** (Mario): the battle plays out in real time, and that is the point of the project. Clock order, with the Japanese fleet as home, cutting away when something happens elsewhere. Jumps forward are allowed.
 
-- The story never goes back in time: clock order, the Japanese fleet as home, cutting away when something happens elsewhere.
-- The real-time clock stops when *Hiryu* is hit; the rest is told on the map.
+Open:
+
+- **Where the story ends.** Mario: not at the last bomb on *Hiryu*; the American planes coming home and the following days belong in it, though perhaps not at full length. Claude's suggestion: unbroken real time on June 4 until about nightfall, then jumps forward to the scenes that matter on June 5 to 7, ending when *Yorktown* sinks. This would lengthen chapter 10 and push the short version toward 90 minutes.
 
 ## To do later
 
