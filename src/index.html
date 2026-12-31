@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Through the Fog</title>
+<meta name="claude:search" content="A 3D battle explainer set at dawn on June 4, 1942, as four Japanese aircraft carriers launch their strike on Midway. Plays like a short narrated movie; at any moment you can break away, fly a free camera, follow any ship or plane in real time, and rejoin. Plain shapes on a dark sea at true scale, with red unit symbols from far away. An interactive history documentary or battle map.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f0df;--sea:#0a1c2e;--red:#c4161c;--line:rgba(246,240,223,.28)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--sea);color:var(--ink);font:500 16px/1.4 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#view{touch-action:none;outline:0}#symbols{pointer-events:none}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:rgba(10,28,46,.82);border:1px solid var(--line);border-radius:4px;height:44px;padding:0 14px;cursor:pointer}
+select{font-size:16px;padding:0 8px}option,optgroup{background:var(--sea)}
+button:hover,select:hover{border-color:var(--ink)}:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+button.main{background:var(--ink);color:var(--sea);border-color:var(--ink)}button[aria-pressed=false]{opacity:.6}
+#who{position:fixed;left:16px;top:14px;max-width:min(560px,calc(100% - 32px));text-shadow:0 1px 5px var(--sea);pointer-events:none}
+#name{font-size:24px;font-weight:700;line-height:1.1}
+#foot{position:fixed;inset:auto 0 0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(6,18,32,.88) 48%);pointer-events:none}
+#foot>*{pointer-events:auto}
+#caption{max-width:680px;margin:0 auto 14px;text-align:center;text-shadow:0 1px 6px var(--sea);pointer-events:none}
+#say{font-size:clamp(19px,2.3vw,25px);font-weight:600;line-height:1.28;margin:0;text-wrap:balance}#note{margin:4px 0 0;font-size:14px;opacity:.82}
+#back{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+#time{position:relative;height:28px}
+#bar{appearance:none;position:absolute;inset:0;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+#bar::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line) var(--p,0%))}
+#bar::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--p,0%),var(--line) var(--p,0%))}
+#bar::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--red);border:2px solid var(--ink)}
+#bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid var(--ink)}
+#marks{position:absolute;inset:-9px 9px auto}#marks button{position:absolute;width:14px;height:14px;margin-left:-7px;padding:0;border:0;background:none}
+#marks button::after{content:"";position:absolute;left:6px;top:2px;width:2px;height:10px;background:var(--ink)}
+#row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#play{width:76px}#clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;width:92px}
+#row .push{margin-left:auto}#go{width:120px}
+#start{position:fixed;inset:0;display:grid;align-content:start;justify-items:center;gap:14px;text-align:center;padding:9vh 16px 0;pointer-events:none;background:linear-gradient(rgba(6,18,32,.75),transparent 60%)}
+#start>*{pointer-events:auto}#start h1{font-size:clamp(40px,8vw,72px);font-weight:700;line-height:1;margin:0}#start p{margin:0;max-width:34em;font-size:18px}
+#start div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+dialog{width:min(640px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#0f2740;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:22px}
+dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:26px;line-height:1.1}dialog h3{margin:16px 0 2px;font-size:18px}dialog p{margin:0 0 6px}
+#fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
+@media(max-width:620px){#row{gap:6px}#row button,#row select{padding:0 9px}#clock{font-size:22px;width:76px}#go{width:88px}#play{width:62px}#row .push{margin-left:0}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the Japanese fleet. Drag to look around, scroll or pinch to move closer or farther."></canvas>
+<canvas id="symbols" aria-hidden="true"></canvas>
+<div id="who" hidden><div id="name"></div><div id="detail"></div></div>
+<section id="start">
+  <h1>Through the Fog</h1>
+  <p>Midway, dawn on June 4, 1942. Watch the story, and drag at any time to break away and look around.</p>
+  <div><button class="main" id="begin">Play the story</button><button id="explore">Explore on my own</button></div>
+</section>
+<footer id="foot">
+  <div id="caption" hidden><p id="say" aria-live="polite"></p><p id="note"></p></div>
+  <div id="back" hidden><button class="main" id="left">Back to where I left the story</button><button id="now">Rejoin at this moment</button></div>
+  <div id="time"><input id="bar" type="range" step="1" aria-label="Time of day"><div id="marks"></div></div>
+  <div id="row"><button id="play">Play</button><span id="clock"></span>
+    <select id="rate" aria-label="Speed"><option value="1">Real time</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
+    <select id="go" aria-label="Go to a ship or plane"></select>
+    <button id="sym" class="push" aria-pressed="true">Symbols</button><button id="about">About</button></div>
+</footer>
+<dialog id="info" aria-label="About this version">
+  <h2>What you’re looking at</h2>
+  <p>A first version in plain shapes. Ships, planes and distances are at true scale, and everything moves in real time, except one sped-up moment in the story. From far away, symbols stand in for ships and planes too small to see.</p>
+  <h3>Getting around</h3>
+  <p>Drag to look around. Scroll or pinch to move closer or farther. Tap a ship, plane or symbol to follow it. Drag with the right button or two fingers to slide sideways. On a keyboard: W A S D to move, Q and E for height, space to pause.</p>
+  <h3>From the sources</h3>
+  <p>Launch times, numbers of aircraft, search directions, and the fleet’s course and speed. The ship positions are for 4:30, from a reconstruction in <i>Shattered Sword</i> by Parshall and Tully. Other sources are Nagumo’s own report and the 1948 Naval War College study.</p>
+  <h3>Filled in</h3>
+  <p>The fleet keeping the same formation all hour, how planes closed up and their exact places in the air, where each patrol went, the patrol routes of the floatplanes, and the minute <i>Haruna</i>’s plane left.</p>
+  <h3>Left out for now</h3>
+  <p>Seven destroyers whose positions weren’t recorded, the cloud that covered most of the sky, the crews on deck, and one bomber that turned back. The night is shown brighter than it was.</p>
+  <p><button class="main" id="close">Close</button></p>
+</dialog>
+<script type="module">/*APP*/</script>
+</body>
+</html>

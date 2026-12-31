@@ -4,9 +4,11 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 ## Where things stand
 
-December 31, 2026: research stage. Mario has approved researching the first piece: Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, now checked against *Shattered Sword*; the main ships are placed. There is no code. Don't start building until Mario says so.
+December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs; Mario hasn't reviewed it yet.
 
-**Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including three.js and the order of work.
+Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later.
+
+**Read `docs/project-summary.md` first.** It separates what Mario has asked for from what Claude has suggested. Treat the suggestions as open until he agrees to them, including the order of work, the look, and the wording of the captions.
 
 ## History
 
@@ -18,6 +20,14 @@ December 31, 2026: research stage. Mario has approved researching the first piec
 - `docs/project-summary.md`: the idea, the suggested approach, sources and open questions.
 - `docs/timeline-dawn.md`: the timeline for the first piece, with sources, ratings, conflicts and gaps.
 - `docs/reference-montemayor.md`: notes on a three-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.
+
+- `src/data.js`: the history the scene plays: positions, launches, courses. Correct facts here and in the timeline together.
+- `src/sim.js`: works out where everything is at any moment, straight from the clock. Nothing is simulated.
+- `src/story.js`: the guided path: shots, captions and their ratings.
+- `src/scene.js`, `src/symbols.js`, `src/main.js`, `src/index.html`: the 3D shapes, the unit symbols, the camera and controls, the page.
+- `test/check.mjs`: checks launch times, counts, speeds and that nothing jumps.
+
+`npm install`, then `npm run build` writes the whole thing to one page, `dist/index.html`. `npm test` runs the checks. Run them after any change to `data.js` or `sim.js`.
 
 This GitHub project is public. Book pages, transcripts and images that belong to others stay in Mario's private Google Drive folder "Through the Fog"; only facts and notes in our own words go here.
 

@@ -42,6 +42,7 @@ Agreed with Mario, December 29, 2026.
 - Narrated from the God's eye view. The guided path is still to be worked out.
 - The viewer can leave it to fly alongside any ship or plane.
 - Decks can be empty of crew at first.
+- Ships, planes and distances are at true scale. When the camera pulls out, unit symbols or something similar take over. (Mario, December 31, 2026.)
 
 **What it tests:** is it absorbing to watch the day unfold in real time from wherever you choose, and does it hold up wherever you go?
 

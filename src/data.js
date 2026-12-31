@@ -1,0 +1,85 @@
+// The history. Change facts here, not in the drawing code.
+// Every item comes from docs/timeline-dawn.md. `rating` uses that page's words:
+// documented, reported, inferred, invented.
+
+export const at = (h, m, s = 0) => h * 3600 + m * 60 + s; // local Midway time, in seconds
+export const START = at(4, 0), END = at(5, 2);
+export const NM = 1852, KNOT = NM / 3600;
+
+// Fleet course and speed, from Nagumo's report. Documented.
+export const TRACK = [
+  { t: at(3, 54), course: 130, knots: 20 },
+  { t: at(4, 42), course: 135, knots: 20 },
+  { t: at(4, 50), course: 135, knots: 24 },
+];
+
+// Positions at 4:30 in metres east and north of Akagi. Reported: measured from
+// Shattered Sword's diagram (figure 7-2). Holding them all hour is an assumption.
+// Ship lengths and widths other than the carriers' are from general knowledge, unchecked.
+export const SHIPS = [
+  { id: 'akagi', name: 'Akagi', type: 'carrier', e: 0, n: 0, len: 261, beam: 31, deck: [249, 30.5, 19], island: -1, sun: 'box', guard: { name: 'Nowaki', ahead: 700, right: 150 } },
+  { id: 'kaga', name: 'Kaga', type: 'carrier', e: -5190, n: 6055, len: 248, beam: 32.5, deck: [248, 30.5, 21], island: 1, sun: 'plain', guard: { name: 'Hagikaze', ahead: 1130, right: 400 } },
+  { id: 'hiryu', name: 'Hiryu', type: 'carrier', e: 6142, n: 5161, len: 227, beam: 22, deck: [217, 27, 13], island: -1, sun: 'plain', guard: { name: 'Destroyer (unidentified)', ahead: 1030, right: 380 } },
+  { id: 'soryu', name: 'Soryu', type: 'carrier', e: 1038, n: 11275, len: 228, beam: 21, deck: [217, 26, 13], island: 1, sun: 'box', guard: { name: 'Isokaze', ahead: 1030, right: 380 } },
+  { id: 'nagara', name: 'Nagara', type: 'light cruiser', e: 7555, n: -2826, len: 162, beam: 14 },
+  { id: 'tone', name: 'Tone', type: 'heavy cruiser', e: 2566, n: -7036, len: 202, beam: 19 },
+  { id: 'chikuma', name: 'Chikuma', type: 'heavy cruiser', e: -10611, n: 9544, len: 202, beam: 19 },
+  { id: 'haruna', name: 'Haruna', type: 'battleship', e: 12313, n: 1499, len: 222, beam: 31 },
+  { id: 'kirishima', name: 'Kirishima', type: 'battleship', e: -1298, n: 17561, len: 222, beam: 31 },
+];
+
+// Places far from the fleet, as bearing and distance from it at 4:30. Documented (Bates).
+export const PLACES = [
+  { id: 'midway', name: 'Midway', bearing: 134, nm: 240, kind: 'island' },
+  { id: 'us', name: 'American carriers', note: 'position at 4:30', bearing: 83, nm: 215, kind: 'us' },
+];
+
+// Launches. Start times and order on deck: Shattered Sword, reported. The gap between
+// planes is inferred from "about seven minutes" per carrier.
+// `gather` is the assembly circle: metres ahead and right of the carrier, from the diagram.
+export const LAUNCHES = [
+  { ship: 'akagi', t: at(4, 26), turn: 1, gather: [614, 3738], units: [
+    { id: 'akagi-f', type: 'zero', n: 9, name: 'Akagi fighters', lead: 'Shirane' },
+    { id: 'akagi-p', type: 'zero', n: 3, name: 'Akagi patrol', people: ['Tanaka Katsumi', 'Ohara', 'Sano'], patrol: { ahead: 5000, right: 4000, up: 2000 } },
+    { id: 'akagi-b', type: 'val', n: 18, name: 'Akagi dive bombers', lead: 'Chihaya' },
+    { id: 'akagi-s', type: 'kate', n: 1, name: 'Akagi search plane', people: ['Nishimori'], search: 181 } ] },
+  { ship: 'hiryu', t: at(4, 28), turn: -1, gather: [1936, -2942], units: [
+    { id: 'hiryu-f', type: 'zero', n: 9, name: 'Hiryu fighters', lead: 'Shigematsu' },
+    { id: 'hiryu-p', type: 'zero', n: 3, name: 'Hiryu patrol', people: ['Mori', 'Yamamoto Toru', 'Sakai'], patrol: { ahead: 5000, right: -12000, up: 4000 } },
+    { id: 'hiryu-b', type: 'kate', n: 18, name: 'Hiryu level bombers', lead: 'Tomonaga' } ] },
+  { ship: 'kaga', t: at(4, 30), turn: 1, gather: [236, 3377], units: [
+    { id: 'kaga-f', type: 'zero', n: 9, name: 'Kaga fighters', lead: 'Iizuka' },
+    { id: 'kaga-p', type: 'zero', n: 2, name: 'Kaga patrol', people: ['Yamamoto Akira', 'Hirayama'], patrol: { ahead: -5500, right: 6500, up: 2000 } },
+    { id: 'kaga-b', type: 'val', n: 18, name: 'Kaga dive bombers', lead: 'Ogawa' },
+    { id: 'kaga-s', type: 'kate', n: 1, name: 'Kaga search plane', people: ['Yoshino'], search: 158 } ] },
+  { ship: 'soryu', t: at(4, 30), turn: -1, gather: [2132, -2843], units: [
+    { id: 'soryu-f', type: 'zero', n: 9, name: 'Soryu fighters', lead: 'Suganami' },
+    { id: 'soryu-p', type: 'zero', n: 3, name: 'Soryu patrol', people: ['Harada', 'Okamoto', 'Nagasawa'], patrol: { ahead: -4500, right: -17500, up: 4000 } },
+    { id: 'soryu-b', type: 'kate', n: 18, name: 'Soryu level bombers', lead: 'Abe' } ] },
+];
+export const LAUNCH_SPAN = 7 * 60;       // seconds each carrier takes. Reported.
+export const GATHER_RADIUS = 1355;       // metres, from the diagram. Reported.
+export const DEPART = at(4, 45), STRIKE_KNOTS = 125, STRIKE_BEARING = 134;
+
+// Floatplanes. Documented (Nagumo), except Haruna's minute, which isn't recorded.
+// The patrol routes are invented.
+export const FLOATPLANES = [
+  { id: 'haruna-7', ship: 'haruna', t: at(4, 30), type: 'dave', name: 'Haruna search plane', search: 31 },
+  { id: 'chikuma-1', ship: 'chikuma', t: at(4, 35), type: 'jake', name: 'Chikuma No. 1', search: 77 },
+  { id: 'chikuma-4', ship: 'chikuma', t: at(4, 38), type: 'jake', name: 'Chikuma No. 4', search: 54 },
+  { id: 'tone-a', ship: 'tone', t: at(4, 38), type: 'dave', name: 'Tone submarine patrol', circle: 15000 },
+  { id: 'tone-1', ship: 'tone', t: at(4, 42), type: 'jake', name: 'Tone No. 1', search: 123 },
+  { id: 'chikuma-a', ship: 'chikuma', t: at(4, 50), type: 'dave', name: 'Chikuma submarine patrol', circle: 19000 },
+  { id: 'tone-4', ship: 'tone', t: at(5, 0), type: 'jake', name: 'Tone No. 4', people: ['Amari'], search: 100 },
+];
+
+// Marks on the time bar.
+export const EVENTS = [
+  { t: at(4, 0), text: 'All hands to stations', rating: 'documented' },
+  { t: at(4, 26), text: 'Akagi starts launching', rating: 'reported' },
+  { t: at(4, 28), text: 'Hiryu starts launching', rating: 'reported' },
+  { t: at(4, 30), text: 'Kaga and Soryu start launching', rating: 'reported' },
+  { t: at(4, 35), text: 'Chikuma No. 1 leaves to search', rating: 'documented' },
+  { t: at(4, 45), text: 'The strike heads for Midway', rating: 'reported' },
+  { t: at(5, 0), text: 'Tone No. 4 leaves, 30 minutes late', rating: 'documented' },
+];
