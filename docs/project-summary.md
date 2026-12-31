@@ -90,6 +90,17 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 - **Ship and aircraft models** will be checked closely by enthusiasts.
 - **Going beyond the half hour** brings in distance and empty time. The fleets were well over 100 miles apart and the main action ran from dawn to evening, so it would need time compression, quick jumps between places and a map view that zooms into the scene.
 
+## Paused: script first
+
+December 31, 2026: Mario paused development to work out the full script in a separate chat. The build then follows that script, instead of more piecemeal changes. Don't change the scene or story until the script is ready.
+
+Mario's notes waiting for it:
+
+- **1.2:** the blinking signal lamp floats in the air beside *Akagi*. Put it on the ship, probably on the bridge. This is a mistake in the scene, not a script question.
+- **1.2:** explain quickly that *Akagi* is the flagship and that Nagumo is aboard.
+- **2.5:** center the picture on Yamamoto's force, and say who he is.
+- **Parts 4 to 10:** rewritten from Mario's notes, not yet approved.
+
 ## To do later
 
 - **Colors by perspective** (Mario): friend and enemy colors change with the perspective being told. The omniscient view gets something more neutral. Until then, red is Japanese and blue is American, as on American maps of 1942.
