@@ -61,6 +61,13 @@ Where [P] and [S] differ on the Japanese side, we follow [P], which works from t
 | about 4:57 to 5:00 | Sunrise, to the east-northeast (about 63°). | Inferred; B gives 4:57 | B, calculation | Both |
 | **5:00** | **Tone's No. 4 plane leaves on search line 4, 30 minutes late.** It later reports the American ships. | Documented | N | Japan |
 
+## What Nagumo believed
+
+His report gives his estimate of the enemy before the battle (N). The estimate is documented; that it was wrong comes from the other sources.
+
+- **"The enemy is not aware of our plans."** Wrong. By about May 20 American codebreakers had confirmed that Midway was the target (reported, P 139).
+- **No strong enemy force "with carriers as its nucleus" was thought to be nearby.** Wrong. Three carriers were 215 nautical miles away (documented, B), placed northeast of Midway to ambush him (reported, P 143).
+
 ## What the other side was doing
 
 Outside the scene, but useful to a God's eye narrator.

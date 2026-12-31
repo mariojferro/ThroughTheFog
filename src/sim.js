@@ -68,8 +68,10 @@ const OUT = STRIKE_BEARING * D;
 const JOIN = 270;                        // seconds to close up after reaching the circle: invented
 
 export const planes = [], units = [];
-const slotIn = i => { // place in a wedge of threes, metres behind and right of the leader: invented
-  const v = i / 3 | 0, k = i % 3, row = Math.ceil(v / 2), side = v === 0 ? 0 : v % 2 ? -1 : 1;
+// Place in a wedge, metres behind and right of the leader. Spacing is invented. Hiryu's bombers
+// flew in pairs (reported, P 626), the others in threes.
+const slotIn = (i, size) => {
+  const v = i / size | 0, k = i % size, row = Math.ceil(v / 2), side = v === 0 ? 0 : v % 2 ? -1 : 1;
   return [row * 55 + (k ? 18 : 0), side * row * 45 + (k === 1 ? -18 : k === 2 ? 18 : 0)];
 };
 
@@ -177,7 +179,7 @@ for (const L of LAUNCHES) {
     const person = u.people?.[i] ?? (i === 0 ? u.lead : null);
     const p = { id: `${u.id}-${i}`, kind: 'plane', type: u.type, len: T.len, unit, index: i, ship, launch: L.t + k * gap,
       name: person ?? `${u.name} ${i + 1} of ${u.n}`, person: !!person,
-      spot: -deckLen / 2 + 9 + spots[k], side: [0, -8.5, 8.5][k % 3], deckLen, deckH, turn: L.turn, slot: slotIn(i) };
+      spot: -deckLen / 2 + 9 + spots[k], side: [0, -8.5, 8.5][k % 3], deckLen, deckH, turn: L.turn, slot: slotIn(i, u.id === 'hiryu-b' ? 2 : 3) };
     const run = deckLen / 2 - p.spot;
     p.roll = Math.sqrt(2 * run / T.accel); p.v0 = T.accel * p.roll; p.run = run;
     planPath(p, L); unit.planes.push(p); planes.push(p);

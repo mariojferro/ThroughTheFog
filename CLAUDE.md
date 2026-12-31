@@ -4,7 +4,7 @@ A battle explainer in 3D, running live in the browser. It plays like a narrated 
 
 ## Where things stand
 
-December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs; Mario hasn't reviewed it yet.
+December 31, 2026: Mario gave the go-ahead to build. The first piece is Midway, the start of June 4, 1942, to about 5:00, around the Japanese carriers. The timeline is in its third draft, checked against *Shattered Sword*. A first version in plain shapes runs, smoothly on Mario's device. Mario has reviewed it and likes it.
 
 Decided by Mario: true scale for ships, planes and distances, with unit symbols (or something similar) when the camera pulls out. Viewers follow planes and ships from outside first; in or on the vehicle comes later. The plain models are good as they are: get everything else historically right before making them detailed. Sea, sky and clouds came first; narration is next. One button steps through three views: symbols and names, symbols only, and a clean view that looks like real life, with nothing over the scene. In the clean view, symbols and names come back when zoomed out too far to see the ships.
 
@@ -19,6 +19,7 @@ Decided by Mario: true scale for ships, planes and distances, with unit symbols 
 
 - `docs/project-summary.md`: the idea, the suggested approach, sources and open questions.
 - `docs/timeline-dawn.md`: the timeline for the first piece, with sources, ratings, conflicts and gaps.
+- `docs/narration-dawn.md`: the draft narration script for the first piece, with the basis for each part. Not agreed yet; the captions in `src/story.js` don't follow it yet.
 - `docs/reference-montemayor.md`: notes on a three-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.
 
 - `src/data.js`: the history the scene plays: positions, launches, courses. Correct facts here and in the timeline together.
