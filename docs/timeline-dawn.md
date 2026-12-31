@@ -83,6 +83,30 @@ Outside the scene, but useful to a God's eye narrator.
 
 The Americans first sight the Japanese force after this piece ends, between about 5:20 and 5:34. Sources disagree on the minute.
 
+## The rest of the fleet
+
+Where the other Japanese forces near Midway were at 4:30. B gives positions at other times, and these are carried forward or back by course and speed, so most are inferred. Treat each as good to about 50 nautical miles, and Kondo's as less.
+
+| Force | At 4:30 | How it was worked out |
+|---|---|---|
+| Main Body (Yamamoto): *Yamato*, *Nagato*, *Mutsu*, light carrier *Hosho*, escorts | 34°41'N 169°30'E, 542 nm from the carriers | B: 298°, 840 nm from Midway at midnight, course 095°, 15 knots |
+| Guard Force (Takasu): 4 battleships, escorts | 37°00'N 167°55'E | B: 301°, 930 nm from Midway at midnight, heading northeast; the speed is assumed |
+| Invasion convoy (Tanaka): 12 transports or so, about 5,000 troops | 27°03'N 174°00'E | Worked back from B's midnight position on June 4. The June 3 sighting, carried forward, lands within 10 nm of it |
+| Kondo: 2 battleships, 4 heavy cruisers, light carrier *Zuiho* | 27°30'N 173°30'E | B says only "north of the convoy, out of sight". Placed to fit his noon position, 28°N 175°E |
+| Kurita: 4 heavy cruisers | 27°13'N 175°09'E | B: "appears" to have been 50 to 75 nm ahead of the convoy |
+| Minesweepers | 25°46'N 176°44'E | B: sighted at 8:20 on June 3 at 24°30'N 174°06'E, course 062°, 8 knots |
+
+- **Not shown:** the seaplane tender group, about 70 nm ahead of the convoy and so on top of Kurita at this scale; supply ships; and the Aleutians force, about 1,500 nm to the north.
+- **Date:** the carriers left on May 26 by the date at Midway, May 27 in Japan. N and B differ by some hours.
+
+### Routes on the wide map
+
+- **Carriers:** B's waypoints and N's track chart, whose dates are in Tokyo time and are converted here. Points between B's are read off the printed chart, good to about half a degree. Fog from 1:00 p.m. on June 1 to 2:00 a.m. on June 3 (B).
+- **Main Body:** B's waypoints.
+- **Dotted routes** (Americans, convoy, Kondo): only some points are known, joined by straight lines. The Americans left Pearl Harbor in two groups, on May 28 and 30, and met northeast of Midway at 4:00 p.m. on June 2 (B). Their real routes were separate.
+- **Dashed arrows:** planned course only. The carriers were to hold 135° at 24 knots for three and a half hours (N).
+- **Coastlines:** Natural Earth, public domain, simplified.
+
 ## Japanese submarines
 
 None were with the carriers. All were far to the east or at Midway.
@@ -96,7 +120,7 @@ None were with the carriers. All were far to the east or at Midway.
 
 - **Why it matters:** the lines were meant to report American carriers coming from Hawaii. They were ordered into place by June 1, but some boats arrived only on June 3, after the carriers had passed. Admiral Komatsu knew they were late and didn't tell Yamamoto or Nagumo (P). So Nagumo's belief that no carriers were near rested partly on a watch that was never kept.
 - **Conflict:** B assumes the boats were on time and lists I-164 where P lists I-162. Possibly one boat under two numbers; not checked.
-- **As shown:** on the wide map only, evenly spaced along the lines (inferred). I-168's exact place is invented. The story doesn't show or mention them yet.
+- **As shown:** on the wide map only, evenly spaced along the lines (inferred). I-168's exact place is invented. The story mentions them in lines 2.7 and 2.13.
 
 ## The strike
 

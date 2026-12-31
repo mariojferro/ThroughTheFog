@@ -12,10 +12,10 @@
 // - Red for the enemy, blue for our own side: US Army manual FM 21-30, 1941. That is the American view.
 // Ours: the pale outline, so they show on a dark sea, and a dashed outline for an invented position.
 import * as THREE from 'three';
-import { ships, units, places, planes, pose, airborne, fleet } from './sim.js';
-import { DEPART } from './data.js';
+import { ships, units, places, routes, spot, planes, pose, airborne, fleet } from './sim.js';
+import { DEPART, NM, LABELS } from './data.js';
 
-const JP = '#d22a2a', US = '#2f7fd6', IVORY = '#f6f0df';
+const JP = '#d22a2a', US = '#2f7fd6', IVORY = '#f6f0df', JP_LINE = '#f0685c', US_LINE = '#6db4ff';
 const canvas = document.getElementById('symbols'), g = canvas.getContext('2d');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), v = new THREE.Vector3(), q = new THREE.Vector3(), P = {};
 export let hits = []; // what can be tapped, in screen pixels
@@ -45,7 +45,7 @@ function symbol(s, a, sel) { // s: {x,y,shape,side,dir,big,faint}
   const f = SHAPE[s.shape], c = s.side === 'us' ? US : JP;
   g.save(); g.globalAlpha = a; g.translate(s.x, s.y); g.lineJoin = 'round';
   if (s.dir && s.shape !== 'sub' && s.shape !== 'island') g.rotate(Math.atan2(s.dir[1], s.dir[0]));
-  if (s.big && s.shape === 'plane') g.scale(1.6, 1.6); if (s.shape === 'island') g.scale(1.5, 1.5);
+  if (s.big && s.shape === 'plane') g.scale(1.6, 1.6); if (s.small) g.scale(.62, .62); if (s.shape === 'island') g.scale(1.5, 1.5);
   if (sel) { g.strokeStyle = '#ffd84d'; g.lineWidth = 7; g.stroke(f); }
   g.fillStyle = c; if (s.faint) g.globalAlpha = a * .55;
   if (s.shape === 'force') { // hatched, as on the charts
@@ -65,12 +65,58 @@ function text(s, y, a, sel, small) {
   g.globalAlpha = 1;
 }
 
-// Names around Midway and the submarines, placed clear of the symbols: side -1 left, 1 right, 0 above.
-function beside(s, a, side) {
-  const x = s.x + side * (s.shape === 'island' ? 22 : 12), y = s.y - (side ? 0 : 26);
-  g.textAlign = side > 0 ? 'left' : side < 0 ? 'right' : 'center'; g.textBaseline = 'middle'; g.globalAlpha = a; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.fillStyle = IVORY;
-  [[s.name, 600, 15, s.sub ? -8 : 0], [s.sub ?? '', 500, 13, 8]].forEach(([w, b, px, dy]) => { g.font = `${b} ${px}px "Barlow Semi Condensed","Arial Narrow",sans-serif`; g.strokeText(w, x, y + dy); g.fillText(w, x, y + dy); });
+// Names on the wide map: tried on each side of the symbol until one is free and on screen, then without the
+// second line, then left out. Sides: -1 left, 1 right, 0 above, 2 below, 3 below and to the left.
+const room = s => s.shape === 'force' ? s.small ? 17 : 24 : s.shape === 'sub' ? 8 : s.shape === 'island' ? 17 : 20;
+function tag(s, a, first) {
+  const F = '"Barlow Semi Condensed","Arial Narrow",sans-serif', r = room(s) + 3, width = (x, f) => { g.font = f + F; return g.measureText(x).width; };
+  const wn = width(s.name, '600 15px '), ws = s.sub ? width(s.sub, '500 13px ') : 0;
+  let spot = null;
+  for (const sub of s.sub ? [s.sub, ''] : ['']) {
+    const w = Math.max(wn, sub ? ws : 0) + 4, h = sub ? 32 : 17;
+    for (const side of [first, ...[1, -1, 2, 0, 3].filter(x => x !== first)]) {
+      const x = side === 1 ? s.x + r  : side === -1 ? s.x - r - w : side === 3 ? s.x + 16 - w : s.x - w / 2, y = side === 0 ? s.y - r - h : side > 1 ? s.y + r : s.y - h / 2;
+      if (x < 4 || x + w > W - 4 || y < 4 || y + h > H || !free(x, y, w, h)) continue; spot = { x, y, w, h, side, sub }; break;
+    }
+    if (spot) break;
+  }
+  if (!spot) { if (!s.sel) return; spot = { x: s.x - wn / 2, y: s.y + r, w: wn, h: 17, side: 2, sub: '' }; }
+  const { x, y, w, h, side, sub } = spot; taken.push([x, y, w, h]);
+  g.globalAlpha = a; g.textAlign = side === 1 ? 'left' : side === -1 ? 'right' : 'center'; g.textBaseline = 'top'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)';
+  const cx = side === 1 ? x : side === -1 ? x + w : x + w / 2;
+  g.font = '600 15px ' + F; g.fillStyle = s.sel ? '#ffd84d' : IVORY; g.strokeText(s.name, cx, y); g.fillText(s.name, cx, y);
+  if (sub) { g.font = '500 13px ' + F; g.fillStyle = IVORY; g.strokeText(sub, cx, y + 17); g.fillText(sub, cx, y + 17); }
   g.globalAlpha = 1;
+}
+
+// Routes on the wide map: solid where the way is known, dotted where only the ends are, dashed for what lies ahead.
+function route(r, t, camera, a, k) { // k: how much of it has been drawn so far
+  const f = fleet(t), end = r.to === 'fleet' ? { e: f[0], n: f[1] } : places.find(p => p.id === r.to), c = r.side === 'us' ? US_LINE : JP_LINE;
+  const pts = [...r.path, end], len = pts.map((p, i) => i ? Math.hypot(p.e - pts[i - 1].e, p.n - pts[i - 1].n) : 0), all = len.reduce((x, y) => x + y, 0);
+  const at = (e, n) => { const p = project(camera, e, 0, -n, {}); return p; }, dates = [];
+  const stroke = (seg, w, col, dash = []) => { g.beginPath(); let pen = false; for (const p of seg) { if (!p) { pen = false; continue; } pen ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); pen = true; } g.setLineDash(dash); g.lineWidth = w; g.strokeStyle = col; g.stroke(); g.setLineDash([]); };
+  g.save(); g.lineCap = g.lineJoin = 'round'; g.globalAlpha = a;
+  let left = all * k; const seg = [at(pts[0].e, pts[0].n)], fog = [];
+  const along = (i, u) => at(pts[i].e + (pts[i + 1].e - pts[i].e) * u, pts[i].n + (pts[i + 1].n - pts[i].n) * u);
+  if (pts[0].date) dates.push([seg[0], pts[0].date]);
+  for (let i = 1; i < pts.length && left > 0; i++) {
+    const u = Math.min(1, left / len[i]); left -= len[i]; seg.push(along(i - 1, u));
+    if (r.fog) { const lo = Math.max(r.fog[0], i - 1), hi = Math.min(r.fog[1], i - 1 + u); if (hi > lo) fog.push(along(i - 1, lo - i + 1), along(i - 1, hi - i + 1)); }
+    if (u === 1 && pts[i].date) dates.push([seg[i], pts[i].date]);
+  }
+  if (fog.length) { g.globalAlpha = a * .3; stroke(fog, 15, '#fff'); g.globalAlpha = a * .3; stroke(fog, 8, '#fff'); g.globalAlpha = a; }
+  stroke(seg, 4, 'rgba(6,18,32,.55)', r.loose ? [.1, 7] : []); stroke(seg, 2.2, c, r.loose ? [.1, 7] : []);
+  if (r.ahead && k >= 1) {
+    const [b, m] = r.ahead, h = b * Math.PI / 180, p = at(end.e, end.n), q = at(end.e + Math.sin(h) * m * NM, end.n + Math.cos(h) * m * NM);
+    if (p && q && Math.hypot(q.x - p.x, q.y - p.y) > 42) { stroke([p, q], 2.2, c, [7, 6]); const w = Math.atan2(q.y - p.y, q.x - p.x); stroke([{ x: q.x - 9 * Math.cos(w - .5), y: q.y - 9 * Math.sin(w - .5) }, q, { x: q.x - 9 * Math.cos(w + .5), y: q.y - 9 * Math.sin(w + .5) }], 2.2, c); }
+  }
+  for (const [p] of dates) if (p) { g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 7); g.fillStyle = IVORY; g.fill(); g.lineWidth = 1.6; g.strokeStyle = c; g.stroke(); }
+  g.restore();
+  return fog.length > 2 && fog[2] ? [...dates, [fog[2], 'thick fog', 1]] : dates;
+}
+function small(s, x, y, a, size = 13, col = IVORY) { // a date or a place name, only where there is room
+  g.font = `500 ${size}px "Barlow Semi Condensed","Arial Narrow",sans-serif`; const w = g.measureText(s).width + 6; if (!free(x - w / 2, y - 8, w, 16)) return; taken.push([x - w / 2, y - 8, w, 16]);
+  g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = 'rgba(6,18,32,.8)'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.globalAlpha = 1;
 }
 
 // How long the nearest carrier-sized ship would look, in screen pixels. Decides between names and symbols.
@@ -81,7 +127,7 @@ export function sizeOnScreen(t, camera) {
 
 // map: 0 up close, 1 when far enough out to be a map. names, symbols: how strongly to show each on the map.
 // near: how strongly to show names up close. words: [x, y, w, h] kept clear for the subtitles.
-export function draw(t, camera, selected, { map, names, symbols, near: nearNames, hide, words, bare }) {
+export function draw(t, camera, selected, { map, names, symbols, near: nearNames, seen, words, bare }) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); hits = []; taken.length = 0; if (bare) return;
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360), list = [], a = {}, b = {};
   const add = (o, len, extra) => {
@@ -107,7 +153,9 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
     if (p) list.push({ dir: e && [e.x - p.x, e.y - p.y], o: ships[0], x: p.x, y: p.y, depth: p.depth, px: 0, big: true, shape: 'force', name: 'Japanese carrier force', sub: '4 carriers, 16 escorts', rank: 0, alpha: merge }); }
   if (t > DEPART + 90 && fleetPx < 260) { const r = add(units.find(u => u.id === 'hiryu-b'), 0, { big: true, shape: 'plane', name: 'Midway strike', sub: '108 aircraft', rank: 1, alpha: 1 }), f = list.find(s => s.shape === 'force');
     if (r && f && Math.hypot(r.x - f.x, r.y - f.y) < 60) list.pop(); } // still too close to the fleet to tell apart
-  for (const p of places) if (!hide?.includes(p.sub ? 'subs' : p.id)) add(p, 0, { side: p.sub ? 'jp' : 'us', shape: p.sub ? 'sub' : p.id === 'us' ? 'force' : 'island', faint: p.invented, name: p.unnamed ? '' : p.name, sub: p.unnamed ? '' : p.note, rank: 1, alpha: clamp((1.6 - fleetPx / 60), 0, 1), dir0: 1 });
+  const far = clamp(1.6 - fleetPx / 60, 0, 1), show = map * far * Math.max(names, symbols);
+  const dates = show > .02 ? routes.flatMap(r => { const k = seen(r.id === 'us' ? 'us' : 'route-' + r.id); return k > 0 ? route(r, t, camera, show, k) : []; }) : [];
+  for (const p of places) add(p, 0, { side: p.sub || p.force ? 'jp' : 'us', small: p.force, shape: p.sub ? 'sub' : p.force || p.id === 'us' ? 'force' : 'island', faint: p.invented, name: p.unnamed ? '' : p.name, sub: p.unnamed ? '' : p.note, rank: p.kind === 'place' && !p.force && !p.sub ? .5 : p.id === 'convoy' ? .8 : p.minor ? 1.5 : p.sub ? 1.6 : 1, alpha: far * seen(p.sub ? 'subs' : p.id) });
 
   list.sort((x, y) => (y.big ? 1 : 0) - (x.big ? 1 : 0) || (x.o === selected ? -1 : y.o === selected ? 1 : 0) || x.rank - y.rank || x.depth - y.depth);
   const drawn = []; if (words) taken.push(words); taken.push([0, 0, 230, 62], [W - 300, 0, 300, 42]); // and the corners
@@ -116,19 +164,21 @@ export function draw(t, camera, selected, { map, names, symbols, near: nearNames
     const sel = s.o === selected || (selected?.unit && s.o === selected.unit), fade = map * s.alpha;
     if (s.o.kind === 'unit' && s.px > 9) { continue; }
     if (fade > .02) {
-      if (s.rank > 1 && !sel && drawn.some(d => Math.abs(d.x - s.x) < (s.rank === 4 ? 48 : 30) && Math.abs(d.y - s.y) < (s.rank === 4 ? 36 : 22))) continue; // don't pile up
+      if (s.rank > 1 && s.o.kind !== 'place' && !sel && drawn.some(d => Math.abs(d.x - s.x) < (s.rank === 4 ? 48 : 30) && Math.abs(d.y - s.y) < (s.rank === 4 ? 36 : 22))) continue; // don't pile up
       drawn.push(s);
     } else if (s.alpha < .05 || (s.o.kind === 'place' && s.alpha < .05)) continue;
     s.fade = fade; s.sel = sel; hits.push({ o: s.o, x: s.x, y: s.y, r: Math.max(24, Math.min(s.px / 2, 160)) });
   }
-  if (symbols > .02) { for (const s of drawn.slice().reverse()) symbol(s, s.fade * symbols, s.sel); for (const s of drawn) taken.push([s.x - 17, s.y - 14, 34, 28]); }
+  if (symbols > .02) { for (const s of drawn.slice().reverse()) symbol(s, s.fade * symbols, s.sel); for (const s of drawn) { const r = s.o.kind === 'place' || s.big ? room(s) : 17; taken.push([s.x - r, s.y - r * .8, 2 * r, 1.6 * r]); } }
   else if (names > .02) for (const s of drawn) { g.globalAlpha = s.fade * names; g.fillStyle = s.side === 'us' ? US : JP; g.beginPath(); g.arc(s.x, s.y, s.big ? 4 : 2.5, 0, 7); g.fill(); g.globalAlpha = 1; }
   for (const s of list) { if (s.fade === undefined) continue;
     // Up close, name only what can be seen: ships from about 4 pixels long, planes from about 2.
     const close = map < .5, a = close ? s.alpha * nearNames * (1 - 2 * map) * (s.o.kind === 'place' ? 0 : clamp((s.px - (s.o.kind === 'unit' ? 1.3 : 3)) / 1.2, 0, 1)) : s.fade * names * (2 * map - 1);
-    if (s.o.sub || s.shape === 'island') { if (a > .02 && s.name) beside(s, a, s.o.sub ? s.o.invented ? -1 : 0 : 1); continue; }
+    if (s.o.kind === 'place' || s.big) { if (a > .02 && s.name) tag(s, a, s.o.side ?? (s.o.sub ? s.o.invented ? -1 : 0 : s.shape === 'island' ? 1 : 2)); continue; }
     if (a > .02) text(s, s.y + (close ? Math.min(s.px * .14, 48) + 10 : symbols > .02 ? s.shape === 'force' ? 26 : s.big ? 20 : 15 : 8), a, s.sel, close); }
   // Name the plane being followed, and any named airman's plane close by.
+  if (show > .02 && names > .02) { for (const [p, d, over] of dates) if (p && p.x > 0 && p.x < W) small(d, p.x, p.y + (over ? 24 : -14), show);
+    for (const [n, la, lo] of LABELS) { const { e, n: north } = spot([la, lo]), p = project(camera, e, 0, -north, a); if (p) small(n, p.x, p.y, show, 15); } }
   if (nearNames > .02 && map < .5) for (const p of planes) { if (p !== selected && !p.person) continue; if (p !== selected && (!airborne(p, t) || p.scout)) continue;
     pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (!s) continue; const px = p.len * focal / s.depth; if (px < 9) continue;
     text({ x: s.x, y: s.y, name: p.name }, s.y + px * .28 + 10, nearNames * (1 - 2 * map), p === selected, true); }

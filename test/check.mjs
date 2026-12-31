@@ -47,4 +47,8 @@ ok(REAL.shots.every(s => !(s.quiet && s.look.includes('-')) || planes.find(p => 
   ok(subs.length === 12 && near > 200, `12 submarines, none within ${Math.floor(near / 10) * 10} nm of the carriers`);
   ok(nm(subs[0], mid) < 30, `I-168 is ${nm(subs[0], mid).toFixed(0)} nm from Midway`);
   ok(subs.slice(1).every(s => s.e > us.e), 'both submarine lines lie east of the American carriers, which had already passed them'); }
+{ const nm = id => { const p = places.find(p => p.id === id); return Math.hypot(p.e, p.n) / 1852; }, S = Object.fromEntries(places.map(p => [p.id, p]));
+  ok(Math.abs(nm('main') - 542) < 15, `Yamamoto is ${nm('main').toFixed(0)} nm from the carriers (Bates: 542)`);
+  ok(Math.hypot(S.guard.e - S.mines.e, S.guard.n - S.mines.n) / 1609 < 1000, 'the fleet spreads across nearly a thousand miles');
+  for (const T of [STORY, REAL]) ok(['main', 'convoy', 'subs', 'us', 'route-carriers'].every(w => T.seen(w, 0) === 0 && T.seen(w, T.length) === 1), 'the map holds each force back, then shows it'); }
 process.exit(bad ? 1 : 0);

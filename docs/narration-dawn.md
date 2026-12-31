@@ -22,19 +22,37 @@ Documented: the order (N). Reported: the trumpet, the outlines, the lamps (P 173
 >
 > **2.2** They have come to break its defenses, so that it can be invaded.
 >
-> **2.3** Their commander, Admiral Nagumo, believes two things.
+*Higher. The line of their voyage is drawn from Japan.*
+
+> **2.3** They left Japan nine days ago, and crossed part of the ocean in thick fog.
+
+*The other Japanese forces appear.*
+
+> **2.4** They are not alone. The rest of the Japanese fleet is spread across nearly a thousand miles of ocean.
 >
-> **2.4** That the Americans don't know he is coming.
+> **2.5** More than six hundred miles behind them, Admiral Yamamoto follows in Yamato, the largest battleship in the world.
 >
-> **2.5** And that there are no American carriers nearby.
+> **2.6** To the southwest, a convoy is bringing five thousand men to take the island.
 >
-> **2.6** He is wrong about both.
+> **2.7** And far to the east, submarines are watching for American carriers.
+
+*Back down to the carriers and Midway.*
+
+> **2.8** The man commanding the carriers, Admiral Nagumo, believes two things.
+>
+> **2.9** That the Americans don't know he is coming.
+>
+> **2.10** And that there are no American carriers nearby.
+>
+> **2.11** He is wrong about both.
 
 *Silence. The American symbol appears.*
 
-> **2.7** Three American carriers are waiting, about two hundred and fifty miles to the east.
+> **2.12** Three American carriers are waiting, about two hundred and fifty miles to the east.
+>
+> **2.13** They had already gone by when the submarines arrived.
 
-Documented: the position (N; about 250 nautical miles at 4:00, which is 288 ordinary miles), the mission and Nagumo's estimate, both in his own report (N), and the American position, 215 nautical miles away at 4:30, or 247 ordinary miles (B). Reported: that the Americans knew, from a broken code (P 139).
+Documented: the position (N; about 250 nautical miles at 4:00, which is 288 ordinary miles), the mission and Nagumo's estimate, both in his own report (N), the voyage and the fog (B, and the track chart in N), the submarines' orders (B), and the American position, 215 nautical miles away at 4:30, or 247 ordinary miles (B). Reported: that the Americans knew, from a broken code (P 139), the five thousand troops (P), and that the submarines arrived after the carriers had passed (P). Inferred: the six hundred miles (about 540 nautical, 620 ordinary) and the thousand (about 810 nautical, 930 ordinary, from Takasu's battleships to the minesweepers), both worked out from B; see "The rest of the fleet" in the timeline. *Yamato*'s size is general knowledge. Lines 2.3 to 2.7 and 2.13 are new, asked for by Mario but not yet reviewed.
 
 ## 3. The fleet
 *4:20. Down through the cloud to the formation.*

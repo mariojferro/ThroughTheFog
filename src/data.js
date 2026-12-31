@@ -56,6 +56,31 @@ function line(id, name, note, n, a, b) {
   return Array.from({ length: n }, (_, i) => { const k = i / (n - 1); return { id: `${id}-${i + 1}`, name, note, unnamed: i > 0, at: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] }; });
 }
 
+// The rest of the Japanese fleet near Midway, at 4:30. Worked out from Bates's positions, courses and speeds;
+// see docs/timeline-dawn.md. Most are inferred, and could be off by 50 miles or more.
+// side: where the name goes (-1 left, 1 right, 0 above, 2 below). minor: named only where there is room.
+export const FORCES = [
+  { id: 'main', name: 'Main Body, Yamamoto', note: '3 battleships, 1 small carrier', at: [34.68, 169.50], course: 95, side: -1 },
+  { id: 'guard', name: 'Takasu', note: '4 battleships', at: [36.99, 167.92], course: 45, side: -1, minor: true },
+  { id: 'kondo', name: 'Kondo', note: '2 battleships, 1 small carrier', at: [27.5, 173.5], course: 81, side: -1 },
+  { id: 'convoy', name: 'Invasion convoy, Tanaka', note: '5,000 troops', at: [27.05, 174.01], course: 81, side: 3 },
+  { id: 'kurita', name: 'Kurita', note: '4 cruisers', at: [27.21, 175.15], course: 81, side: 1, minor: true },
+  { id: 'mines', name: 'Minesweepers', note: '', at: [25.76, 176.73], course: 62, side: 1, minor: true },
+];
+
+// Routes across the wide map. path: latitude, longitude, and a date to show there. loose: only the ends are known,
+// joined by a straight line. fog: the stretch in thick fog, as path positions. ahead: planned course and miles, dashed.
+// Carriers: Bates's waypoints and the track chart in Nagumo's report. Others: Bates.
+export const ROUTES = [
+  { id: 'carriers', side: 'jp', to: 'fleet', fog: [6, 8.5], ahead: [135, 84], path: [[34.1, 132.5, 'May 26'], [32.6, 132.2], [28.5, 137.6], [28.5, 141.5], [31, 150, 'May 29'],
+    [34.2, 161.3, 'May 31'], [35.9, 166.8, 'June 1'], [37.33, 171.67, 'June 2'], [34.6, 175.1, 'June 3']] },
+  { id: 'main', side: 'jp', to: 'main', ahead: [95, 180], path: [[32.6, 132.2], [28.83, 140], [28.83, 144.67], [35, 165]] },
+  { id: 'convoy', side: 'jp', to: 'convoy', loose: true, ahead: [81, 180], path: [[15.2, 145.7, 'May 27'], [25.3, 162.3], [26.38, 169.66]] },
+  { id: 'kondo', side: 'jp', to: 'kondo', loose: true, path: [[32.6, 132.2]] },
+  { id: 'us', side: 'us', to: 'us', loose: true, path: [[21.35, 202.05, 'May 28 and 30'], [32.04, 187.06, 'June 2']] },
+];
+export const LABELS = [['Japan', 36.4, 138.4], ['Hawaii', 19.6, 204.5]];
+
 // Launches. Start times and order on deck: Shattered Sword, reported. The gap between
 // planes is inferred from "about seven minutes" per carrier.
 // `gather` is the assembly circle: metres ahead and right of the carrier, from the diagram.

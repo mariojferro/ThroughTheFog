@@ -8,7 +8,7 @@ import { START, END, EVENTS, KNOT, at } from './data.js';
 let last = {}; const $ = id => document.getElementById(id), D = Math.PI / 180, clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-const camera = new THREE.PerspectiveCamera(45, 1, 1, 4e6);
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 3e7);
 
 // ---- State ---------------------------------------------------------------
 let path = STORY; // which version of the story: STORY skips ahead, REAL plays the whole hour
@@ -40,9 +40,9 @@ const A = new THREE.Vector3();
 function storyView(t) {
   const s = path.shotAt(story), k = smooth(clamp((story - s.at) / s.dur, 0, 1)), wide = Math.max(1, 1.15 / camera.aspect);
   let d = Array.isArray(s.dist) ? Math.exp(lerp(Math.log(s.dist[0]), Math.log(s.dist[1]), k)) : s.dist;
-  const f = s.from ? (d - s.dist[0]) / (s.dist[1] - s.dist[0]) : 1; // slide across in step with the zoom
+  const f = !s.from ? 1 : Math.abs(Math.log(s.dist[1] / s.dist[0])) < 1 ? k : (d - s.dist[0]) / (s.dist[1] - s.dist[0]); // slide across in step with the zoom
   if (s.from) lookAt(s.from, t, A); const h = lookAt(s.look, t, target); if (s.from) target.lerpVectors(A, target, f);
-  if (d > 5000) d *= Math.min(wide, 2.3); else d *= Math.min(wide, 1.35);
+  if (d > 5000) d *= Math.min(wide * (s.wide ? 1.25 : 1), s.wide ?? 2.3); else d *= Math.min(wide, 1.35);
   return { x: target.x, y: target.y, z: target.z, yaw: mix(s.yaw, k) + (s.rel ? h : 0), pitch: mix(s.pitch, k), dist: d };
 }
 function freeView(t) {
@@ -101,7 +101,7 @@ function frame(ms) {
   }
   place(v); mapView(dt); const s = mode === 'story' && !title ? path.shotAt(story) : null, on = labels === 0 || labels === 3;
   update(clock, camera, v.dist, ms / 1000, map); renderClouds(renderer); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'free' ? cam.on : null, { map, names: on || labels === 1 ? 1 : 0, symbols: on || labels === 2 ? 1 : 0, near: labels < 2 ? 1 : 0, bare: title, hide: s ? [s.hide, 'subs'] : null, words: s && !clean ? words() : null }); tick();
+  sym.draw(clock, camera, mode === 'free' ? cam.on : null, { map, names: on || labels === 1 ? 1 : 0, symbols: on || labels === 2 ? 1 : 0, near: labels < 2 ? 1 : 0, bare: title, seen: s ? w => path.seen(w, story) : () => 1, words: s && !clean ? words() : null }); tick();
 }
 
 // Names or map? Once the nearest ship would look shorter than `symbolsAt` pixels, the view turns into a
@@ -134,7 +134,7 @@ const up = e => {
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => { e.preventDefault(); release(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); }, { passive: false });
-function zoom(k) { blend = null; cam.dist = clamp(cam.dist * k, cam.on?.len ? cam.on.len * .9 : 20, 2.6e6); }
+function zoom(k) { blend = null; cam.dist = clamp(cam.dist * k, cam.on?.len ? cam.on.len * .9 : 20, 1.2e7); }
 function pan(dx, dy, slack = 0) {
   if (slack && Math.hypot(dx, dy) < 1 && cam.on) return; detach(); const k = cam.dist / innerHeight * .85, y = cam.yaw * D;
   cam.e += (dx * Math.cos(y) - dy * Math.sin(y)) * k; cam.n += (-dx * Math.sin(y) - dy * Math.cos(y)) * k;
@@ -186,14 +186,14 @@ $('left').onclick = () => rejoin(ended() ? 0 : leftAt); $('now').onclick = () =>
 $('about').onclick = () => $('info').showModal(); $('close').onclick = () => $('info').close();
 const group = (l, a) => `<optgroup label="${l}">${a.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
 const lead = (id, what) => [id, `${find(id).name}, ${what}`];
-$('go').innerHTML = '<option value="">Go to…</option>' + group('Views', [['fleet', 'The whole fleet'], ['map', 'The wide map'], ['subs', 'The submarine lines']])
+$('go').innerHTML = '<option value="">Go to…</option>' + group('Views', [['fleet', 'The whole fleet'], ['map', 'The wide map'], ['subs', 'The whole operation']])
   + group('Ships', ships.map(s => [s.id, `${s.name.replace(' (unidentified)', '')}, ${s.invented ? 'position invented' : s.type}`]))
   + group('Strike leaders', ['hiryu-b', 'akagi-f', 'akagi-b', 'kaga-f', 'kaga-b', 'hiryu-f', 'soryu-f', 'soryu-b'].map(u => lead(u + '-0', find(u).name)))
   + group('Patrol', ['akagi', 'hiryu', 'kaga', 'soryu'].map(s => lead(s + '-p-0', find(s).name)))
   + group('Search planes', [['akagi-s-0', 'Akagi search plane'], ['kaga-s-0', 'Kaga search plane'], ...planes.filter(p => p.scout).map(p => [p.id, p.name])]);
 $('go').onchange = e => {
   const v = e.target.value; e.target.value = ''; if (!v) return; $('start').hidden = true;
-  if (v === 'fleet' || v === 'map' || v === 'subs') { release(null); startBlend(); detach(); Object.assign(cam, v === 'fleet' ? { on: null, e: 1000, n: 5000, up: 0, dist: 42000 * Math.max(1, 1.1 / camera.aspect), pitch: 52 } : v === 'subs' ? { on: null, e: camera.aspect < 1 ? 1200000 : 900000, n: -560000, up: 0, dist: 2200000 * Math.min(1.35, Math.max(1, 1.5 / camera.aspect)), pitch: 86, yaw: 180 } : { on: null, e: 195000, n: -130000, up: 0, dist: 950000 * Math.min(2, Math.max(1, 1.15 / camera.aspect)), pitch: 84, yaw: 180 }); ui(); }
+  if (v === 'fleet' || v === 'map' || v === 'subs') { release(null); startBlend(); detach(); Object.assign(cam, v === 'fleet' ? { on: null, e: 1000, n: 5000, up: 0, dist: 42000 * Math.max(1, 1.1 / camera.aspect), pitch: 52 } : v === 'subs' ? { on: null, e: -1250000, n: -100000, up: 0, dist: 4900000 * Math.min(2.4, Math.max(1, 1.5 / camera.aspect)), pitch: 87, yaw: 180 } : { on: null, e: 195000, n: -130000, up: 0, dist: 950000 * Math.min(2, Math.max(1, 1.15 / camera.aspect)), pitch: 84, yaw: 180 }); ui(); }
   else { const o = find(v); follow(o, o.kind === 'plane' ? o.len * 5 : o.len * 2); }
   canvas.focus();
 };

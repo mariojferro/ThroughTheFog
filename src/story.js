@@ -7,23 +7,36 @@
 // t: clock time the shot starts, or cue: [clock time, n] to make line n start at that time.
 // look: what the camera is on. from: where it moves in from. yaw: the side it watches from, in degrees;
 // `rel` measures it from the way the subject is pointing (0 = ahead of it, 90 = its right).
-// Pairs move from one value to the other. hide: a place to keep off the map for now.
+// Pairs move from one value to the other. wide: how much further back to stand on a narrow screen.
 import { START, END, at } from './data.js';
 const SPED = 'This is six minutes, passing in half of one.'; // only true at story pace
 const M = [195000, -150000]; // metres east and north: a point between the fleet, Midway and the Americans
+const JAPAN = [-1900000, 150000], REST = [-400000, -170000], EAST = [900000, -620000]; // map centres: the way from Japan, the whole fleet, the submarines
+// What the map holds back until the line that mentions it: [line, seconds later, seconds to appear].
+const REVEAL = { 'route-carriers': ['2.3', -1, 7], 'route-main': ['2.5', 0, 3], main: ['2.4', 4, 1], guard: ['2.4', 4.5, 1], kondo: ['2.4', 5, 1], 'route-kondo': ['2.4', 5, 3], kurita: ['2.4', 5.5, 1],
+  mines: ['2.4', 6, 1], convoy: ['2.4', 5, 1], 'route-convoy': ['2.6', 0, 3], subs: ['2.7', 0, 1.5], us: ['2.12', -1, 2] };
 const SHOTS = [
   { part: 1, t: at(4, 0), look: 'akagi', rel: 1, yaw: [214, 202], pitch: [5, 7], dist: [330, 400],
     lines: [1.5, 'Four in the morning. June 4, 1942.', 'Aboard the aircraft carrier Akagi, a trumpet calls every man to his station.'],
     note: 'Order documented; the trumpet reported' },
   { part: 1, look: 'akagi', rel: 1, yaw: [34, 48], pitch: [5, 4], dist: [430, 380],
     lines: ['It is still almost dark. From her deck, the other three carriers are only outlines, signaling to each other by lamp.', 1.5], note: 'Reported' },
-  { part: 2, look: M, from: 'akagi', yaw: [178, 180], pitch: [20, 84], dist: [400, 950000], hide: 'us',
+  { part: 2, look: M, from: 'akagi', yaw: [178, 180], pitch: [20, 84], dist: [400, 950000],
     lines: [4, 'They are nearly three hundred miles from Midway, a small American base in the middle of the Pacific.'], note: 'Documented' },
-  { part: 2, look: M, yaw: 180, pitch: 84, dist: 950000, hide: 'us',
-    lines: ['They have come to break its defenses, so that it can be invaded.', 'Their commander, Admiral Nagumo, believes two things.',
-      'That the Americans don’t know he is coming.', 'And that there are no American carriers nearby.', 1.2, 'He is wrong about both.', 1], note: 'His beliefs documented, in his own report; that the Americans knew is reported' },
+  { part: 2, look: M, yaw: 180, pitch: 84, dist: 950000, lines: ['They have come to break its defenses, so that it can be invaded.'], note: 'Documented' },
+  { part: 2, look: JAPAN, from: M, wide: 3, yaw: 180, pitch: [84, 87], dist: [950000, 4300000],
+    lines: [3, 'They left Japan nine days ago, and crossed part of the ocean in thick fog.', 3], note: 'Documented' },
+  { part: 2, look: REST, from: JAPAN, wide: 3, yaw: 180, pitch: [87, 86], dist: [4300000, 2300000],
+    lines: ['They are not alone. The rest of the Japanese fleet is spread across nearly a thousand miles of ocean.', 1.5], note: 'The ships documented; most positions inferred' },
+  { part: 2, look: REST, yaw: 180, pitch: 86, dist: [2300000, 2250000],
+    lines: ['More than six hundred miles behind them, Admiral Yamamoto follows in Yamato, the largest battleship in the world.', 1, 'To the southwest, a convoy is bringing five thousand men to take the island.', 1], note: 'The distance is inferred; the convoy reported' },
+  { part: 2, look: EAST, from: REST, yaw: 180, pitch: 86, dist: [2250000, 2150000],
+    lines: [2, 'And far to the east, submarines are watching for American carriers.', 2], note: 'Their orders documented; exact places inferred' },
+  { part: 2, look: M, from: EAST, yaw: 180, pitch: [86, 84], dist: [2150000, 950000], lines: [2, 'The man commanding the carriers, Admiral Nagumo, believes two things.'], note: 'His beliefs documented, in his own report' },
+  { part: 2, look: M, yaw: 180, pitch: 84, dist: 950000,
+    lines: ['That the Americans don’t know he is coming.', 'And that there are no American carriers nearby.', 1.2, 'He is wrong about both.', 1], note: 'His beliefs documented, in his own report; that the Americans knew is reported' },
   { part: 2, look: M, yaw: 180, pitch: 84, dist: [950000, 920000],
-    lines: [1.8, 'Three American carriers are waiting, about two hundred and fifty miles to the east.', 1], note: 'Documented' },
+    lines: [1.8, 'Three American carriers are waiting, about two hundred and fifty miles to the east.', 'They had already gone by when the submarines arrived.', 1.5], note: 'Position documented; the late submarines reported' },
   { part: 3, t: at(4, 20), descent: true, look: 'fleet', from: M, yaw: [180, 200], pitch: [84, 52], dist: [920000, 62000], lines: [6.5] },
   { part: 3, look: 'fleet', yaw: [200, 212], pitch: [52, 46], dist: [62000, 55000],
     lines: ['Twenty ships. Four carriers in a loose square, five miles apart, and sixteen escorts spread around them.',
@@ -80,9 +93,11 @@ function track(shots, whole) {
   });
   if (whole) shots = fill(shots);
   for (const s of shots) { s.at = whole ? s.t - START : s0; s0 = s.at + s.dur; }
+  const when = Object.fromEntries(shots.flatMap(x => x.ids.map((id, i) => [id, x.at + x.times[i]])));
   const length = s0, shotAt = s => shots.findLast(x => x.at <= s) ?? shots[0];
   const line = s => { const x = shotAt(s); return [x, x.times.findLastIndex(a => a <= s - x.at + 1e-6)]; };
   return { shots, length, whole, shotAt,
+    seen(what, s) { const r = REVEAL[what]; return r ? Math.min(1, Math.max(0, (s - when[r[0]] - r[1]) / r[2])) : 1; },
     clockAt(s) { const x = shotAt(s); return x.t + Math.min(x.dur, s - x.at) * (x.rate ?? 1); },
     lineAt(s) { const [x, i] = line(s), l = x.lines[i]; return typeof l === 'string' ? l : ''; },
     idAt(s) { const [x, i] = line(s); return x.ids[i] || ''; },

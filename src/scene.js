@@ -1,7 +1,8 @@
 // Draws the sea, sky, ships and planes as plain shapes at true size.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ships, planes, pose, sunHeight, SUN_BEARING, TYPES } from './sim.js';
+import { ships, planes, pose, sunHeight, SUN_BEARING, TYPES, spot } from './sim.js';
+import { LAND } from './land.js';
 import { WEATHER, TILE, cloudNoise, moonAt } from './weather.js';
 import { LAUNCHES, LAUNCH_SPAN, at } from './data.js';
 
@@ -71,7 +72,7 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.Shade
 dome.renderOrder = -20; dome.frustumCulled = false; scene.add(dome);
 
 // The sea: rings that follow the camera, finer close in. Swell and chop are in the shading.
-const radii = [0, 30, 120, 500, 2e3, 8e3, 3e4, 1.2e5, 6e5, 3.5e6], SEG = 64, pos = [], idx = [];
+const radii = [0, 30, 120, 500, 2e3, 8e3, 3e4, 1.2e5, 6e5, 3.5e6, 3e7], SEG = 64, pos = [], idx = [];
 for (const r of radii) for (let i = 0; i <= SEG; i++) pos.push(r * Math.sin(i / SEG * 2 * Math.PI), 0, r * Math.cos(i / SEG * 2 * Math.PI));
 for (let j = 0; j < radii.length - 1; j++) for (let i = 0; i < SEG; i++) { const a = j * (SEG + 1) + i, b = a + SEG + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
 const seaGeo = new THREE.BufferGeometry(); seaGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); seaGeo.setIndex(idx);
@@ -106,6 +107,11 @@ const sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: U, depth
     #include <colorspace_fragment>
   }` }));
 sea.renderOrder = -10; sea.frustumCulled = false; scene.add(sea);
+
+// Coastlines, on the wide map only.
+const land = new THREE.Mesh(new THREE.ShapeGeometry(LAND.map(l => { const p = []; for (let i = 0; i < l.length; i += 2) { const { e, n } = spot([l[i], l[i + 1]]); p.push(new THREE.Vector2(e, n)); } return new THREE.Shape(p); })),
+  new THREE.MeshBasicMaterial({ color: '#8c8468', transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+land.rotation.x = -Math.PI / 2; land.renderOrder = -7; land.frustumCulled = false; scene.add(land);
 
 // The clouds are worked out at low resolution, then laid over sea and sky; ships and planes go on top,
 // each hidden by however much cloud lies in front of it.
@@ -266,6 +272,7 @@ export function update(t, camera, dist, sec, chart = 1) { // chart: strength of 
   U.night.value = clamp((-h - 3) / 8, 0, 1); U.under.value = clamp((h + 9) / 7, 0, 1); U.clearD.value = dist;
   const to = (WEATHER.windFrom + 180) * Math.PI / 180, blown = WEATHER.wind * (t - 16200); U.drift.value.set(Math.sin(to) * blown, -Math.cos(to) * blown);
   U.camRot.value.setFromMatrix4(camera.matrixWorld); const e = camera.projectionMatrix.elements; U.lens.value.set(1 / e[0], 1 / e[5], e[8], e[9]);
+  land.material.opacity = U.flatMap.value; land.visible = U.flatMap.value > .01;
   sea.position.set(camera.position.x, 0, camera.position.z); dome.position.copy(camera.position);
   hemi.intensity = now.light * 1.25; sun.intensity = now.sun; sun.color.copy(now.tint);
   sun.position.copy(camera.position).add(V.set(sunDir.x, Math.max(sunDir.y, .16), sunDir.z).multiplyScalar(1000)); sun.target.position.copy(camera.position);

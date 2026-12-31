@@ -2,7 +2,7 @@
 // clock, so time can run, jump or go backwards.
 // World axes, in metres: x east, y up, z south. The origin is Akagi at 4:30.
 import { SHIPS, INVENTED_DESTROYERS, TRACK, LAUNCHES, FLOATPLANES, LAUNCH_SPAN, GATHER_RADIUS, DEPART,
-  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, SUBS, FLEET_AT_430, START, END, at } from './data.js';
+  STRIKE_KNOTS, STRIKE_BEARING, KNOT, NM, PLACES, FORCES, ROUTES, SUBS, FLEET_AT_430, START, END, at } from './data.js';
 
 const D = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, min, max, hypot, PI } = Math;
 const clamp = (v, a, b) => min(b, max(a, v));
@@ -48,12 +48,14 @@ INVENTED_DESTROYERS.forEach(([e, n], i) => ships.push({ id: `destroyer-${i + 1}`
 const shipById = Object.fromEntries(ships.map(s => [s.id, s]));
 const shipEN = (s, t) => { const f = fleet(t); return [s.e + f[0], s.n + f[1]]; };
 
+// Latitude and longitude to metres from the fleet. A flat map: east-west distance is measured at the middle latitude.
+export function spot([la, lo]) {
+  const [lat, lon] = FLEET_AT_430; return { e: ((lo - lon + 540) % 360 - 180) * 60 * NM * cos((lat + la) / 2 * D), n: (la - lat) * 60 * NM };
+}
 export const places = PLACES.map(p => ({ ...p, len: 0,
   e: p.nm * NM * sin(p.bearing * D), n: p.nm * NM * cos(p.bearing * D) }))
-  .concat(SUBS.map(s => { // flat map: east-west distance measured at the middle latitude of the two points
-    const [lat, lon] = FLEET_AT_430, dn = s.at[0] - lat, de = (s.at[1] - lon + 540) % 360 - 180;
-    return { ...s, len: 0, kind: 'sub', sub: true, e: de * 60 * NM * cos((lat + s.at[0]) / 2 * D), n: dn * 60 * NM };
-  }));
+  .concat(SUBS.map(s => ({ ...s, len: 0, sub: true, ...spot(s.at) })), FORCES.map(s => ({ ...s, len: 0, force: true, ...spot(s.at) })));
+export const routes = ROUTES.map(r => ({ ...r, path: r.path.map(p => ({ ...spot(p), date: p[2] })) }));
 
 // ---- Planes ------------------------------------------------------------
 // Rough shapes and numbers for each type. Accelerations are set so the deck runs match

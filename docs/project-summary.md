@@ -94,7 +94,6 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 
 - **Colors by perspective** (Mario): friend and enemy colors change with the perspective being told. The omniscient view gets something more neutral. Until then, red is Japanese and blue is American, as on American maps of 1942.
 - **American scenes** (agreed by Mario for later): once the Americans are on the map.
-- **Route lines on the wide map** (Mario's idea, being discussed): where each side came from and where it was heading. The Japanese carriers' route from Japan, with dates, refueling and fog, is on the track chart in Nagumo's report. The American side is in Bates.
 
 ## Open questions
 
