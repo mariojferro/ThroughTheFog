@@ -76,7 +76,7 @@ export function draw(t, camera, selected, show, bare) {
       add(u, 13, { air: true, glyph: u.type === 'zero' ? 'plane' : u.scout || u.search != null ? 'plane' : 'bomb', name: u.name, sub: n > 1 ? `${n} aircraft` : '', rank: 3, alpha: 1 - merge });
     }
   }
-  if (merge > 0) { const p = project(camera, q.x, 0, q.z, a); if (p) list.push({ o: ships[0], x: p.x, y: p.y, depth: p.depth, px: 0, big: true, glyph: 'carrier', name: 'Japanese carrier force', sub: '4 carriers, 16 escorts', rank: 0, alpha: merge }); }
+  if (merge > 0) { const p = project(camera, q.x, 0, q.z, a); if (p) list.push({ o: ships[0], x: p.x, y: p.y, depth: p.depth, px: 0, big: true, glyph: 'carrier', name: 'Japanese carrier force', sub: '4 carriers, 9 of 16 escorts shown', rank: 0, alpha: merge }); }
   if (t > DEPART + 90 && fleetPx < 260) { const r = add(units.find(u => u.id === 'hiryu-b'), 0, { air: true, big: true, glyph: 'bomb', name: 'Midway strike', sub: '108 aircraft', rank: 1, alpha: 1 }); }
   for (const p of places) add(p, 0, { side: p.id === 'us' ? 'us' : 'us', glyph: p.id === 'us' ? 'carrier' : 'island', name: p.name, sub: p.note, rank: 1, alpha: clamp((1.6 - fleetPx / 60), 0, 1), dir0: 1 });
 
