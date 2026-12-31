@@ -90,6 +90,12 @@ YouTube explainers are guides, not evidence: useful for a first outline, finding
 - **Ship and aircraft models** will be checked closely by enthusiasts.
 - **Going beyond the half hour** brings in distance and empty time. The fleets were well over 100 miles apart and the main action ran from dawn to evening, so it would need time compression, quick jumps between places and a map view that zooms into the scene.
 
+## To do later
+
+- **Colors by perspective** (Mario): friend and enemy colors change with the perspective being told. The omniscient view gets something more neutral. Until then, red is Japanese and blue is American, as on American maps of 1942.
+- **American scenes** (agreed by Mario for later): once the Americans are on the map.
+- **Route lines on the wide map** (Mario's idea, being discussed): where each side came from and where it was heading. The Japanese carriers' route from Japan, with dates, refueling and fog, is on the track chart in Nagumo's report. The American side is in Bates.
+
 ## Open questions
 
 1. Which leads: understanding how the battle was won and lost, or what it was like to be in it? This decides what the narrator talks about.
