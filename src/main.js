@@ -11,7 +11,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, p
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 4e6);
 
 // ---- State ---------------------------------------------------------------
-let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = clockAt(0), symbols = true, blend = null;
+let mode = 'story', playing = false, rate = 1, story = 0, leftAt = 0, clock = clockAt(0), labels = 0, clean = false, blend = null;
 const cam = { on: null, e: 0, n: 0, up: 0, yaw: 180, pitch: 60, dist: 40000 }; // free camera; e and n move with the fleet
 const target = new THREE.Vector3(), P = {};
 
@@ -85,8 +85,8 @@ function frame(ms) {
     v = { x: lerp(a.x, v.x, k), y: lerp(a.y, v.y, k), z: lerp(a.z, v.z, k), yaw: a.yaw + dy * k, pitch: lerp(a.pitch, v.pitch, k), dist: Math.exp(lerp(Math.log(a.dist), Math.log(v.dist), k)) };
     if (blend.k >= 1) blend = null;
   }
-  place(v); update(clock, camera, v.dist, ms / 1000); renderer.render(scene, camera);
-  sym.draw(clock, camera, mode === 'free' ? cam.on : null, symbols && !title, title); tick();
+  place(v); update(clock, camera, v.dist, ms / 1000, labels < 2); renderer.render(scene, camera);
+  sym.draw(clock, camera, mode === 'free' ? cam.on : null, labels < 2, labels === 0, title); tick();
 }
 
 // ---- Hands on ------------------------------------------------------------
@@ -103,7 +103,8 @@ canvas.addEventListener('pointermove', e => {
   } else if (e.buttons & 2 || e.shiftKey) pan(dx, dy); else { cam.yaw += dx * .28; cam.pitch = clamp(cam.pitch + dy * .22, -4, 89); }
 });
 const up = e => {
-  if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup') { const o = sym.hitAt(e.clientX, e.clientY); if (o) follow(o); }
+  if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup' && clean) showControls();
+  else if (pts.has(e.pointerId) && moved < 6 && pts.size === 1 && e.type === 'pointerup') { const o = sym.hitAt(e.clientX, e.clientY); if (o) follow(o); else if (labels === 2) hideControls(); }
   pts.delete(e.pointerId); pinch = 0;
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -124,7 +125,7 @@ function move(dt) {
 }
 addEventListener('keydown', e => {
   if (e.target.closest?.('select,input,dialog') || e.metaKey || e.ctrlKey) return;
-  if (e.code === 'Space') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); toggle(); } else keys.add(e.code);
+  if (e.code === 'Space') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); toggle(); } else if (e.code === 'KeyL' && !e.repeat) $('labels').click(); else if (e.code === 'Escape' && clean) showControls(); else keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 
@@ -136,7 +137,19 @@ $('explore').onclick = () => { $('start').hidden = true; release(null); clock = 
 $('bar').min = START; $('bar').max = END;
 $('bar').oninput = e => { const t = +e.target.value; release(); clock = t; ui(); };
 $('rate').onchange = e => { release(); rate = +e.target.value; playing = true; ui(); };
-$('sym').onclick = () => { symbols = !symbols; ui(); };
+// One button, three views: 0 symbols and names, 1 symbols only, 2 just the scene.
+// In the last one the controls fade away too, and a tap brings them back.
+const VIEWS = ['Labels: all', 'Labels: symbols', 'Labels: off'];
+$('labels').onclick = () => { labels = (labels + 1) % 3; if (labels < 2) showControls(); else hideSoon(1200); ui(); };
+let hideTimer = 0;
+function hideSoon(ms = 4000) { clearTimeout(hideTimer); if (labels === 2) hideTimer = setTimeout(hideControls, ms); }
+function hideControls() {
+  if (labels !== 2 || !$('start').hidden || $('info').open) return;
+  clearTimeout(hideTimer); clean = true; if ($('foot').contains(document.activeElement)) canvas.focus();
+  if (!hideControls.told) { hideControls.told = true; $('hint').hidden = false; setTimeout(() => { $('hint').hidden = true; }, 3000); } ui();
+}
+function showControls() { clean = false; $('hint').hidden = true; ui(); hideSoon(); }
+for (const e of ['pointerdown', 'pointermove', 'input', 'focusin']) $('foot').addEventListener(e, () => hideSoon());
 $('left').onclick = () => rejoin(leftAt); $('now').onclick = () => rejoin(storyAtClock(clock));
 $('about').onclick = () => $('info').showModal(); $('close').onclick = () => $('info').close();
 const group = (l, a) => `<optgroup label="${l}">${a.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
@@ -158,7 +171,7 @@ $('marks').onclick = e => { const t = e.target.dataset.t; if (t) { release(); cl
 function ui() {
   const free = mode === 'free'; document.body.dataset.mode = mode;
   $('play').textContent = playing ? 'Pause' : 'Play'; $('back').hidden = !free || !$('start').hidden; $('rate').value = rate;
-  $('sym').setAttribute('aria-pressed', symbols); $('caption').hidden = free || !$('start').hidden; $('who').hidden = !free;
+  document.body.classList.toggle('clean', clean); $('labels').textContent = VIEWS[labels]; $('caption').hidden = free || labels === 2 || !$('start').hidden; $('who').hidden = !free || labels === 2;
 }
 let last = {};
 const put = (id, s) => { if (last[id] !== s) { last[id] = s; $(id).textContent = s; } };

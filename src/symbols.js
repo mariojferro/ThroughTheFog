@@ -54,7 +54,7 @@ function text(s, y, a, sel, small) {
 }
 const far = m => m > 60000 ? `${Math.round(m / 1852)} nautical miles` : m > 950 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`;
 
-export function draw(t, camera, selected, show, bare) {
+export function draw(t, camera, selected, show, names, bare) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); hits = []; taken.length = 0; if (bare) return;
   const focal = H / 2 / Math.tan(camera.fov * Math.PI / 360), list = [], a = {}, b = {};
   const add = (o, len, extra) => {
@@ -94,11 +94,11 @@ export function draw(t, camera, selected, show, bare) {
   }
   for (const s of drawn.slice().reverse()) symbol(s, s.fade, s.sel);
   for (const s of drawn) taken.push([s.x - 17, s.y - 14, 34, 28]);
-  for (const s of list) { if (s.fade === undefined || (!show && s.o.kind !== 'ship')) continue;
+  if (names) for (const s of list) { if (s.fade === undefined || (!show && s.o.kind !== 'ship')) continue;
     const near = s.fade < .5, sub = s.sub || (s.sel || near || s.big || s.o.kind === 'place' || camera.position.y > 4000 ? '' : far(s.depth));
     text({ ...s, sub }, s.y + (near ? Math.min(s.px * .14, 48) + 12 : s.big ? 20 : 15), Math.max(s.fade, s.alpha * (near ? .85 : 0)), s.sel, near); }
   // Name the plane being followed, and any named airman's plane close by.
-  for (const p of planes) { if (p !== selected && !p.person) continue; if (p !== selected && (!airborne(p, t) || p.scout)) continue;
+  if (names) for (const p of planes) { if (p !== selected && !p.person) continue; if (p !== selected && (!airborne(p, t) || p.scout)) continue;
     pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (!s) continue; const px = p.len * focal / s.depth; if (px < 9) continue;
     text({ x: s.x, y: s.y, name: p.name }, s.y + px * .28 + 10, 1, p === selected, true); }
   for (const p of planes) { pose(p, t, P); const s = project(camera, P.x, P.y, P.z, a); if (s && p.len * focal / s.depth > 9) hits.push({ o: p, x: s.x, y: s.y, r: Math.max(16, p.len * focal / s.depth / 2), top: 1 }); }

@@ -24,7 +24,7 @@ function look(h) {
 }
 
 const U = { zenith: { value: now.zenith }, away: { value: now.away }, glow: { value: now.glow }, sea: { value: now.sea },
-  sun: { value: sunDir }, cam: { value: new THREE.Vector3() }, map: { value: 0 }, time: { value: 0 }, disc: { value: 0 } };
+  sun: { value: sunDir }, cam: { value: new THREE.Vector3() }, map: { value: 0 }, lines: { value: 1 }, time: { value: 0 }, disc: { value: 0 } };
 const SKY = `uniform vec3 zenith,away,glow,sun; uniform float disc;
 vec3 sky(vec3 d){ float up=max(d.y,0.); vec2 s=normalize(sun.xz), v=normalize(d.xz+1e-5);
   float toward=pow(max(dot(s,v)*.5+.5,0.),3.);
@@ -47,7 +47,7 @@ for (let j = 0; j < radii.length - 1; j++) for (let i = 0; i < SEG; i++) { const
 const seaGeo = new THREE.BufferGeometry(); seaGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); seaGeo.setIndex(idx);
 const sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: U, depthWrite: false, side: THREE.DoubleSide,
   vertexShader: 'varying vec3 l; void main(){ l=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `varying vec3 l; uniform vec3 cam,sea; uniform float map,time; ${SKY}
+  fragmentShader: `varying vec3 l; uniform vec3 cam,sea; uniform float map,time,lines; ${SKY}
   float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
   float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y)-.5; }
   float grid(vec2 p,float s){ vec2 q=p/s, w=fwidth(q)*1.1, g=abs(fract(q-.5)-.5)/w; return (1.-min(min(g.x,g.y),1.))*(1.-smoothstep(.12,.35,max(w.x,w.y))); }
@@ -58,9 +58,9 @@ const sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: U, depth
     r+=ns(w/vec2(420.,260.)+time*.01)*.6*(1.-smoothstep(70.,220.,px));
     float fr=pow(1.-max(-v.y,0.),5.); vec3 ref=sky(normalize(vec3(v.x,-v.y+.06+r*.12,v.z)));
     vec3 c=mix(sea*(1.+r*.34),ref,clamp(fr*.75+r*fr*.5,0.,.85));
-    float haze=1.-exp(-d/max(38000.,cam.y*7.)); c=mix(c,sky(vec3(v.x,.001,v.z)),haze*haze);
+    float haze=1.-exp(-d/max(38000.,cam.y*7.)); c=mix(c,mix(sky(vec3(v.x,.001,v.z)),mix(away,glow,.12),smoothstep(.35,.95,-v.y)),haze*haze);
     vec3 chart=vec3(.055,.17,.28); chart+=vec3(.05,.08,.1)*grid(w,185200.);
-    c+=vec3(.05,.07,.08)*grid(w,10000.)*smoothstep(6000.,16000.,cam.y)*(1.-map);
+    c+=vec3(.05,.07,.08)*grid(w,10000.)*smoothstep(6000.,16000.,cam.y)*(1.-map)*lines;
     c=mix(c,chart,map); gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }` }));
@@ -163,11 +163,11 @@ for (const type of Object.keys(TYPES)) {
 }
 
 const P = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), V = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
-export function update(t, camera, dist, sec) {
+export function update(t, camera, dist, sec, chart = true) { // chart: grid lines, and the flat map from high up
   const h = sunHeight(t); look(h);
   const b = SUN_BEARING * Math.PI / 180, a = h * Math.PI / 180;
   sunDir.set(Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)); U.disc.value = clamp((h + 1.2) / .8, 0, 1) * 1.5;
-  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.map.value = THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 4.75, 5.25);
+  U.cam.value.copy(camera.position); U.time.value = sec % 5000; U.lines.value = chart ? 1 : 0; U.map.value = !chart ? 0 : THREE.MathUtils.smoothstep(Math.log10(Math.max(1, camera.position.y)), 4.75, 5.25);
   sea.position.set(camera.position.x, 0, camera.position.z); dome.position.copy(camera.position);
   hemi.intensity = now.light * 1.25; sun.intensity = now.sun; sun.color.copy(now.tint);
   sun.position.copy(camera.position).add(V.set(sunDir.x, Math.max(sunDir.y, .16), sunDir.z).multiplyScalar(1000)); sun.target.position.copy(camera.position);

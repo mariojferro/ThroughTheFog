@@ -14,7 +14,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#view{touch-a
 button,select{font:inherit;font-weight:600;color:var(--ink);background:rgba(10,28,46,.82);border:1px solid var(--line);border-radius:4px;height:44px;padding:0 14px;cursor:pointer}
 select{font-size:16px;padding:0 8px}option,optgroup{background:var(--sea)}
 button:hover,select:hover{border-color:var(--ink)}:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
-button.main{background:var(--ink);color:var(--sea);border-color:var(--ink)}button[aria-pressed=false]{opacity:.6}
+button.main{background:var(--ink);color:var(--sea);border-color:var(--ink)}
 #who{position:fixed;left:16px;top:14px;max-width:min(560px,calc(100% - 32px));text-shadow:0 1px 5px var(--sea);pointer-events:none}
 #name{font-size:24px;font-weight:700;line-height:1.1}
 #foot{position:fixed;inset:auto 0 0;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(6,18,32,.88) 48%);pointer-events:none}
@@ -31,10 +31,11 @@ button.main{background:var(--ink);color:var(--sea);border-color:var(--ink)}butto
 #marks{position:absolute;inset:-9px 9px auto}#marks button{position:absolute;width:14px;height:14px;margin-left:-7px;padding:0;border:0;background:none}
 #marks button::after{content:"";position:absolute;left:6px;top:2px;width:2px;height:10px;background:var(--ink)}
 #row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#play{width:76px}#clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;width:92px}
-#row .push{margin-left:auto}#go{width:120px}
+#row .push{margin-left:auto}#go{width:120px}#labels{width:158px;white-space:nowrap}
 #start{position:fixed;inset:0;display:grid;align-content:start;justify-items:center;gap:14px;text-align:center;padding:9vh 16px 0;pointer-events:none;background:linear-gradient(rgba(6,18,32,.75),transparent 60%)}
 #start>*{pointer-events:auto}#start h1{font-size:clamp(40px,8vw,72px);font-weight:700;line-height:1;margin:0}#start p{margin:0;max-width:34em;font-size:18px}
 #start div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#foot{transition:opacity .4s,visibility .4s}body.clean #foot{opacity:0;visibility:hidden}@media(prefers-reduced-motion:reduce){#foot{transition:none}}#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);white-space:nowrap;font-weight:600;text-shadow:0 1px 6px var(--sea);pointer-events:none}
 dialog{width:min(640px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#0f2740;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:22px}
 dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:26px;line-height:1.1}dialog h3{margin:16px 0 2px;font-size:18px}dialog p{margin:0 0 6px}
 #fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center}
@@ -57,13 +58,15 @@ dialog::backdrop{background:rgba(4,12,22,.7)}dialog h2{margin:0 0 6px;font-size:
   <div id="row"><button id="play">Play</button><span id="clock"></span>
     <select id="rate" aria-label="Speed"><option value="1">Real time</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select>
     <select id="go" aria-label="Go to a ship or plane"></select>
-    <button id="sym" class="push" aria-pressed="true">Symbols</button><button id="about">About</button></div>
+    <button id="labels" class="push" title="Switch between symbols and names, symbols only, and neither">Labels: all</button><button id="about">About</button></div>
 </footer>
+<div id="hint" role="status" hidden>Tap anywhere to bring the controls back</div>
 <dialog id="info" aria-label="About this version">
   <h2>What you’re looking at</h2>
   <p>A first version in plain shapes. Ships, planes and distances are at true scale, and everything moves in real time, except one sped-up moment in the story. From far away, symbols stand in for ships and planes too small to see.</p>
   <h3>Getting around</h3>
-  <p>Drag to look around. Scroll or pinch to move closer or farther. Tap a ship, plane or symbol to follow it. Drag with the right button or two fingers to slide sideways. On a keyboard: W A S D to move, Q and E for height, space to pause.</p>
+  <p>Drag to look around. Scroll or pinch to move closer or farther. Tap a ship, plane or symbol to follow it. Drag with the right button or two fingers to slide sideways. On a keyboard: W A S D to move, Q and E for height, space to pause, L to change the labels.</p>
+  <p>The Labels button steps through three views: symbols and names, symbols only, and off. Off leaves just the scene: the captions go, and the controls fade until you tap.</p>
   <h3>From the sources</h3>
   <p>Launch times, numbers of aircraft, search directions, and the fleet’s course and speed. The ship positions are for 4:30, from a reconstruction in <i>Shattered Sword</i> by Parshall and Tully. Other sources are Nagumo’s own report and the 1948 Naval War College study.</p>
   <h3>Filled in</h3>
