@@ -17,7 +17,7 @@ December 31, 2026: research stage. Mario has approved researching the first piec
 
 - `docs/project-summary.md`: the idea, the suggested approach, sources and open questions.
 - `docs/timeline-dawn.md`: the timeline for the first piece, with sources, ratings, conflicts and gaps.
-- `docs/reference-montemayor.md`: notes on a two-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.
+- `docs/reference-montemayor.md`: notes on a three-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.
 
 This GitHub project is public. Book pages, transcripts and images that belong to others stay in Mario's private Google Drive folder "Through the Fog"; only facts and notes in our own words go here.
 

@@ -1,10 +1,10 @@
 # Reference: Montemayor's Midway videos
 
-Notes on Montemayor's two-part YouTube breakdown of Midway, told mostly from the Japanese side. Mario likes this channel. Times are positions in each video.
+Notes on Montemayor's three-part YouTube breakdown of Midway. Parts 1 and 2 follow the Japanese side; part 3 retells the battle from the American side. Mario likes this channel. Times are positions in each video.
 
-The full transcripts are in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-part-1-transcript.md` and `montemayor-midway-part-2-transcript.md`. They aren't here because this project is public and the script is Montemayor's work. Key images will go in the same folder; none have been added yet.
+The full transcripts are in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-part-1-transcript.md`, and the same for parts 2 and 3. They aren't here because this project is public and the script is Montemayor's work. Key images will go in the same folder; none have been added yet.
 
-Neither video names its sources in the captions. Use them to see how the story can be told, and as a pointer to things to check, not as evidence for the timeline.
+None of the videos names its sources in the captions. Use them to see how the story can be told, and as a pointer to things to check, not as evidence for the timeline.
 
 # Part 1: to the loss of three carriers
 
@@ -65,3 +65,26 @@ Nothing in it overlaps our first piece. Its captions are machine-made and garble
 - 13:09: two torpedo hits on *Yorktown*.
 - 19:04 and 20:45: *Hiryu* found at 14:30, attacked at 17:05, four hits.
 - 30:08: Japanese losses of four carriers, one cruiser, 250 aircraft and 3,057 men; American losses of one carrier, one destroyer, 144 aircraft and 362 men.
+
+# Part 3: the American side
+
+Captions are machine-made here too; the transcript has a key.
+
+## How it tells the story
+
+- **Same battle, second viewpoint (0:34).** Part 1 left the viewer asking how it went so wrong. Part 3 replays it from the American side and answers with what the Japanese couldn't see. That is the payoff of hiding things the first time, and a model for our two side perspectives.
+- **Chance gets named (5:46, 13:29).** Two "lucky breaks" are pointed out: a scout that missed the Americans, and two dive bomber groups arriving at the same moment.
+- **Clearly marked speculation (14:12).** The narrator says when it turns to alternate history.
+- **Ends on why it mattered (17:24 to 21:21),** shown by counting carriers month by month.
+
+## What touches our first piece
+
+- **8:12: the Japanese launched 108 aircraft in seven minutes.** Part 1 says 10. Both can be right: about seven per carrier, about 11 from the first start to the last finish.
+- **6:03: *Chikuma*'s No. 1 plane flew right over *Yorktown*'s group at about 6:30 and missed it in the cloud.** That plane leaves at 4:35, inside our piece. *Shattered Sword* (PDF pages 201 to 202) is more careful: the plane should have found the Americans, so it was either flying above the clouds or badly off course. We follow the careful version.
+
+## To check if we go that far
+
+- 3:25 to 3:56: first American sighting at 5:30, about 30 miles off, reporting only two carriers.
+- 7:32 to 9:37: *Hornet*'s air group flies west and finds nothing; Waldron's torpedo squadron breaks away and finds the enemy.
+- 10:20 to 11:21: McClusky turns north, then follows the destroyer *Arashi* to the fleet.
+- 14:35 to 15:01: both *Enterprise* squadrons dive on *Kaga* by mistake; Best breaks off with two others and hits *Akagi*.

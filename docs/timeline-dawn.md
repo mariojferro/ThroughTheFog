@@ -50,7 +50,7 @@ Where [P] and [S] differ on the Japanese side, we follow [P], which works from t
 | after the launch | Fresh Zeros are brought up and parked well aft. The second strike stays below in the hangars; it is not on the flight decks at any time in this piece. | Reported | P 181, 183, S | Japan |
 | after the launch | A *Hiryu* torpedo bomber (pilot Takahashi, observer Akamatsu) turns back with engine trouble. *Hiryu* moves her parked fighters and lands it. No time given. | Abort documented, details reported | N, P 182, 626 | Japan |
 | about 4:30 | *Haruna* launches one search plane. Exact time not given. | Documented | N | Japan |
-| 4:35 | *Chikuma*'s No. 1 plane leaves on search line 5. | Documented | N | Japan |
+| 4:35 | *Chikuma*'s No. 1 plane leaves on search line 5. It should pass near the American ships at about 6:30 but never reports them, either flying above the clouds or off course. | Launch documented; the miss reported | N, P 201 to 202 | Japan |
 | 4:38 | *Chikuma*'s No. 4 plane leaves on search line 6. | Documented | N | Japan |
 | 4:38 | *Tone* launches an antisubmarine patrol plane. | Documented | N | Japan |
 | 4:42 | *Tone*'s No. 1 plane leaves on search line 3. | Documented | N | Japan |
