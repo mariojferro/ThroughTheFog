@@ -1,10 +1,12 @@
-# Reference: Montemayor's Midway video
+# Reference: Montemayor's Midway videos
 
-Notes on Montemayor's YouTube breakdown of Midway, told from the Japanese side. Mario likes this channel. Times are positions in the video.
+Notes on Montemayor's two-part YouTube breakdown of Midway, told mostly from the Japanese side. Mario likes this channel. Times are positions in each video.
 
-The full transcript is in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-transcript.md`. It isn't here because this project is public and the script is Montemayor's work. Key images will go in the same folder; none have been added yet.
+The full transcripts are in Mario's private Google Drive folder "Through the Fog", as `montemayor-midway-part-1-transcript.md` and `montemayor-midway-part-2-transcript.md`. They aren't here because this project is public and the script is Montemayor's work. Key images will go in the same folder; none have been added yet.
 
-The video names no sources in its captions. Use it to see how the story can be told, and as a pointer to things to check, not as evidence for the timeline.
+Neither video names its sources in the captions. Use them to see how the story can be told, and as a pointer to things to check, not as evidence for the timeline.
+
+# Part 1: to the loss of three carriers
 
 ## How it tells the story
 
@@ -42,3 +44,24 @@ Claims from the video, not yet checked:
 - 33:05: the American ships were 55 miles closer than reported.
 - 35:23 and 37:43: the last torpedo attack has six escorting Wildcats in one place and four in the other.
 - 39:36 to 40:30: *Kaga* takes four hits from 30 dive bombers, *Soryu* three from 13, *Akagi* one from three.
+
+# Part 2: Hiryu's counter-strike to the end
+
+Nothing in it overlaps our first piece. Its captions are machine-made and garble most names; the transcript has a key at the top.
+
+## How it tells the story
+
+- **Opens on people (0:11).** Tomonaga and the airmen in *Hiryu*'s ready room hear the news, then see the other carriers burning.
+- **Lifts the fog openly (1:40).** Part 1 hid the American side. Here the narrator says the fog is being lifted, then shows all three American carriers. A clear example of switching perspective by telling the viewer.
+- **One mistaken identity carries the middle (10:37 to 14:24).** *Hiryu*'s second strike hits *Yorktown* again, believing she is a different, undamaged carrier. The viewer knows; the pilots don't.
+- **Stops to argue (15:11 to 19:28).** Four minutes on why keeping *Hiryu* close to the Americans was a mistake. This is Montemayor's opinion, clearly separated from the events.
+- **Photographs mark key moments** (7:36, 12:00, 13:34, 25:39, 27:43, 29:18).
+
+## To check if we go that far
+
+- 1:15: *Hiryu*'s first strike is 18 dive bombers and 6 fighters, leaving at 10:54. *Shattered Sword*'s roster says 10:57 (PDF page 627).
+- 8:00: three hits on *Yorktown* from seven dive bombers; 5 of the 18 return.
+- 10:04: second strike is 10 torpedo bombers and 6 fighters, leaving at 13:31. *Shattered Sword* says 13:30 (628).
+- 13:09: two torpedo hits on *Yorktown*.
+- 19:04 and 20:45: *Hiryu* found at 14:30, attacked at 17:05, four hits.
+- 30:08: Japanese losses of four carriers, one cruiser, 250 aircraft and 3,057 men; American losses of one carrier, one destroyer, 144 aircraft and 362 men.
