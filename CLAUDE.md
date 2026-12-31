@@ -21,6 +21,7 @@ Decided by Mario: true scale for ships, planes and distances, with unit symbols 
 
 - `docs/project-summary.md`: the idea, the suggested approach, sources and open questions.
 - `docs/timeline-dawn.md`: the timeline for the first piece, with sources, ratings, conflicts and gaps.
+- `docs/timeline-0500-0715.md`: the timeline for the script's second chapter, both sides, first draft. Missing *Shattered Sword* after PDF page 203.
 - `docs/narration-dawn.md`: the narration script for the first piece, with the basis for each part. The subtitles in `src/story.js` use it word for word; change both together.
 - `docs/script-dawn-omniscient.md`: first draft of the new script's opening chapter, omniscient, with every line marked core or extra. Not approved, and not what the build plays.
 - `docs/reference-montemayor.md`: notes on a three-part YouTube breakdown Mario likes: how it tells the story, and claims to check. Not a source for the timeline.

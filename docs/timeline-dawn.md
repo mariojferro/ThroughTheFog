@@ -258,6 +258,8 @@ Still open:
 7. **Amari's seat.** [P]'s text calls Amari the pilot of *Tone*'s No. 4; its roster lists them as observer.
 8. **Tail markings.** *Hiryu* and *Soryu* may have swapped their codes and stripes before the battle. [P] leans toward yes: *Hiryu* BI, *Soryu* BII (608 to 611). Most individual plane numbers aren't known.
 
+9. **Did *Hornet* fly a patrol at dawn?** [P] and [S] say she and *Enterprise* sent up no fighters. *Hornet*'s own report and [B] say she had eight up from half an hour before sunrise. Found while researching the next two hours; see `timeline-0500-0715.md`.
+
 Settled in this draft:
 
 - **Formation:** the main ships are now placed.

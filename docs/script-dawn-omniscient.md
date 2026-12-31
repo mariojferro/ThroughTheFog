@@ -264,7 +264,7 @@ Reported: torpedoes being fitted after the strike left, the reserve below at all
 ## 15. Who finds whom
 *4:55. The map: Midway, both fleets, the search planes of both sides.*
 
-> **15.1 C** By now the American flying boats are forty minutes out from Midway, spreading in every direction.
+> **15.1 C** By now the American flying boats are forty minutes out from Midway, spreading across the ocean to the west and north.
 >
 > **15.2 C** Both sides are searching. Neither has found the other.
 >
@@ -272,7 +272,7 @@ Reported: torpedoes being fitted after the strike left, the reserve below at all
 >
 > **15.4 E** Fifteen heavy bombers have left Midway too, bound for the troop convoy. They can be turned north the moment the carriers are found.
 
-Documented: the flying boats (B, P, S). Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.3 waits on chapter 2.
+Documented: the flying boats, searching the arc from 200° round to 020° (B, P, S). Reported: the first sighting between 5:20 and 5:34 (sources differ on the minute), the B-17s (P 186). The exact wording of 15.3 waits on chapter 2.
 
 ## 16. Tone
 *5:00. Tone's catapult, at sunrise.*
