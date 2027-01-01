@@ -114,8 +114,8 @@ A first outline of the day, for structure only. Times after 5:00 are from memory
 | # | Clock | Chapter | Short version |
 |---|---|---|---|
 | 1 | 4:00 to 5:00 | Dawn: the strike leaves | 9 min |
-| 2 | 5:00 to 7:00 | Found: the fleet is sighted; the strike hits Midway | 8 min |
-| 3 | 7:00 to 8:30 | The decision: Midway's planes attack, the rearming order, *Tone*'s report | 15 min |
+| 2 | 5:00 to 7:15 | Found: the fleet is sighted; the strike hits Midway; the first attack on the fleet and the order to rearm (Mario moved the end from 7:00, January 1, 2027) | 8 min |
+| 3 | 7:15 to 8:30 | The decision: more of Midway's planes attack, *Tone*'s report, the order reversed | 15 min |
 | 4 | 8:30 to 9:20 | Recovery: the strike lands; American groups search | 6 min |
 | 5 | 9:20 to 10:20 | The torpedo squadrons | 10 min |
 | 6 | 10:20 to 10:30 | The dive bombers, close to real time | 8 min |
