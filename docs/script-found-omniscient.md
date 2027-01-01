@@ -1,6 +1,6 @@
 # Script, omniscient: chapter 2, found
 
-January 1, 2027. First draft, written by Claude from the beat list Mario approved the same day. **The wording is not approved, and the build doesn't play it.** The facts are in `timeline-0500-0715.md`.
+January 1, 2027. First draft, written by Claude from the beat list Mario approved the same day. **Mario approved the wording "for now" on January 1, 2027. The build doesn't play it yet.** The facts are in `timeline-0500-0715.md`.
 
 How to read it:
 
