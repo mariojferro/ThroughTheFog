@@ -9,7 +9,7 @@ How to read it:
 - Source letters and ratings are those of `timeline-0500-0715.md`. Page numbers for [P] are PDF pages. **[H072]** is the Navy history office's H-Gram 072, attachment H-072-1, read in another session and not in this one.
 - **Widely told** marks a fact found in many histories of the battle that we haven't yet tied to a page of our own sources. Mario's direction: don't hold these back.
 
-Length, by the build's subtitle formula and counting words only: the core is 66 lines, 984 words, about 10.8 minutes. The extras add 29 lines, 533 words, about 5.7 minutes. Silences and camera moves come on top; chapter 1's core grew from 10.0 to 14.2 minutes when built. Mario agreed to 10 to 12 minutes for the short version.
+Length, by the build's subtitle formula and counting words only: the core is 66 lines, 984 words, about 10.8 minutes. The extras add 29 lines, 533 words, about 5.7 minutes. Silences and camera moves come on top; chapter 1's core grew from 10.0 to 14.2 minutes when built. Mario first agreed to 10 to 12 minutes for the short version, then chose to keep this length (January 1, 2027), knowing it will likely build to about 15.
 
 ## 17. Five o'clock
 *5:00. The fleet from above, in the first sunlight. Tone's plane shrinking to the east.*
